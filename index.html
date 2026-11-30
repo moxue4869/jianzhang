@@ -3,6 +3,7 @@
 <style>
 summary { list-style: none !important; }
 summary::-webkit-details-marker { display: none !important; }
+
 summary { display: block; }
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft Yahei",sans-serif;background:#edf0f4;color:#1d2330;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}input,select,textarea{outline:none}button{touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #95c5ff;outline-offset:2px}button{border:0}a{color:#1678ee}.app{max-width:820px;margin:0 auto;min-height:100dvh;background:#f6f7fb;box-shadow:0 0 50px #14233816;position:relative;padding-bottom:calc(92px + env(safe-area-inset-bottom))}.header{display: none !important;}.brand{display:flex;align-items:center;gap:11px;min-width:0}.logo{width:44px;height:44px;background:linear-gradient(145deg,#1389ff,#2465db);border-radius:15px;display:grid;place-items:center;color:white;font-size:25px;font-weight:750;box-shadow:0 5px 16px #3695fd40}.brandtext{min-width:0}.brandtext b{font-size:20px;letter-spacing:.1px}.brandtext small{display:block;font-size:11px;color:#9299a7;margin-top:2px}.circleBtn{width:42px;height:42px;border-radius:22px;display:grid;place-items:center;background:white;border:1px solid #e5e8ef;color:#2d3340}.primaryCircle{background:#2584f6;color:white;border-color:#2584f6;box-shadow:0 4px 13px #2584f638}.icon{width:21px;height:21px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border:1px solid #e2e5eb;background:white;color:#293342;border-radius:13px;font-size:14px;font-weight:650}.btn.blue{color:white;background:#2286fa;border-color:#2286fa}.btn.warn{color:#c23445;border-color:#f0c8cd}.btn.soft{background:#e9f2ff;color:#1973d9;border-color:#d8e9ff}.btn.tiny{padding:7px 10px;font-size:12px}.pill{display:inline-flex;background:#edf1f7;border-radius:30px;padding:4px;gap:4px}.pill button{padding:9px 15px;border-radius:24px;color:#717b8b;background:transparent;font-size:13px;font-weight:600}.pill button.active{color:#1678ed;background:white;box-shadow:0 2px 6px #1d37641e}.content{padding:calc(24px + env(safe-area-inset-top)) 22px 24px}.eyebrow{font-size:12px;color:#8490a0;font-weight:650;letter-spacing:.3px}.sectionTitle{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px;gap:8px}.sectionTitle h2{font-size:19px;margin:0;letter-spacing:.1px}.subtle{font-size:12px;color:#8a93a0}.hero{background:linear-gradient(140deg,#d0f1e7 0%,#e4f5f7 42%,#dceafe 100%);border-radius:24px;padding:25px 23px;min-height:172px;position:relative;overflow:hidden}.hero:after{content:"";width:170px;height:170px;background:#ffffff5c;border-radius:100%;position:absolute;right:-60px;top:-80px;filter:blur(5px)}.hero .mainNumber{font-size:34px;font-weight:760;letter-spacing:-1.3px;line-height:1.3;margin-top:14px;overflow-wrap:anywhere}.hero .meta{font-size:12px;color:#5c778a;margin-top:8px;line-height:1.65}.hero .coin{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}.coin span{padding:4px 8px;border-radius:9px;background:#ffffffad;font-size:12px;color:#365b70}.stack{display:flex;flex-direction:column;gap:11px}.card{background:white;border:1px solid #e8ebf0;border-radius:21px;box-shadow:0 2px 12px #152b5107;overflow:hidden}.accountRow{width:100%;background:white;text-align:left;display:flex;gap:13px;align-items:center;padding:17px 17px;border-bottom:1px solid #eef0f4;color:#29313c;min-height:79px}.accountRow:last-child{border-bottom:0}.accountIcon{width:45px;height:45px;border-radius:14px;background:#eef5ff;color:#2681ed;flex:none;display:grid;place-items:center;font-weight:800;font-size:19px;overflow:hidden}.accountIcon.credit{background:#f2edff;color:#7a5cc3}.accountIcon.wallet{background:#ebf8f1;color:#359a68}.accountIcon.cash{background:#fff4e9;color:#cf8642}.accountName{display:block;font-size:14px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}.accountSub{display:block;font-size:11px;color:#9ba4b1;margin-top:5px}.accountMoney{margin-left:auto;text-align:right;font-size:16px;font-weight:720;white-space:nowrap;font-variant-numeric:tabular-nums}.negative{color:#298b55}.positive{color:#287fe7}.zero{color:#6e7785}.arrow{color:#bdc2cb;font-size:18px;flex:none}.empty{padding:35px 16px;text-align:center;color:#8f99a8;line-height:1.85;font-size:14px}.notice{border-radius:14px;padding:13px 15px;background:#fff6e8;color:#946524;border:1px solid #fae5c0;font-size:12px;line-height:1.8}.notice.blueTint{background:#eef6ff;color:#4f729b;border-color:#dfefff}.detailHead{background:linear-gradient(140deg,#cff6ea,#dbeafe);border-radius:24px;padding:22px;margin-bottom:14px}.detailHead .balance{font-size:31px;font-weight:750;margin:12px 0 10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.detailHead .name{font-size:18px;font-weight:720}.detailHead .miniStats{display:flex;gap:15px;font-size:12px;flex-wrap:wrap}.detailHead .miniStats b{margin-left:4px}.txRow{display:flex;align-items:center;gap:12px;padding:15px 15px;border-bottom:1px solid #eef0f3;min-height:75px;cursor:pointer}.txRow:last-child{border:0}.txGlyph{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:#f2f4f7;color:#68778c;flex:none;font-weight:800;font-size:20px}.txGlyph.expense{background:#eef2f6;color:#748092}.txGlyph.income{background:#e9f8ee;color:#24a268}.txGlyph.transfer{background:#ecf3ff;color:#3188dc}.txMain{min-width:0;flex:1}.txTitle{font-size:14px;font-weight:640;overflow-wrap:anywhere}.txInfo{font-size:11px;color:#929ba9;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}.txMoney{font-variant-numeric:tabular-nums;font-size:15px;font-weight:730;white-space:nowrap}.chip{font-size:11px;color:#8392a4;background:#eef1f5;border-radius:9px;padding:5px 9px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:13px}.toolbar input,.toolbar select{border:1px solid #e0e5ed;border-radius:13px;padding:11px;background:white;color:#344052;font-size:13px;min-width:0;flex:1}.toolbar input[type=month]{max-width:160px}.toolbar .sbox{flex:2;min-width:160px}.toolbar select{max-width:200px}.summaryTriplet{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}.miniCard{background:white;border:1px solid #e9ebf0;border-radius:16px;padding:14px 10px}.miniCard small{font-size:11px;color:#8491a0}.miniCard b{font-size:17px;display:block;margin-top:8px;overflow-wrap:anywhere}.barRow{margin:15px 0}.barName{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.barTrack{background:#edf1f6;height:9px;border-radius:7px;overflow:hidden}.barFill{background:linear-gradient(90deg,#4b9cf7,#78bdfd);height:100%;border-radius:7px}.bottom{position:fixed;z-index:15;bottom:0;left:50%;transform:translate3d(-50%,0,0);max-width:820px;width:100%;padding:10px 19px calc(10px + env(safe-area-inset-bottom));background:#f7f8fbe9;border-top:1px solid #dfe4eb;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;justify-content:space-around;align-items:center;gap:8px}.navBtn{min-width:66px;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;color:#818b99;font-size:11px;padding:6px 7px;border-radius:13px}.navBtn.active{color:#2387f9;font-weight:650}.navBtn .icon{width:22px;height:22px}.navAdd{background:#2685f6;color:#fff;width:53px;height:53px;border-radius:19px;display:grid;place-items:center;box-shadow:0 5px 15px #2584f644;margin-top:0;border:4px solid #f6f7fb}.navAdd .icon{width:26px;height:26px}.settingsCard{padding:18px}.settingsCard h3{font-size:16px;margin:0 0 8px}.settingsCard p{font-size:12px;color:#84909f;line-height:1.75;margin:0 0 13px}.settingsActions{display:flex;gap:9px;flex-wrap:wrap}.settingsActions .btn{flex:1;min-width:145px}.modal{position:fixed;z-index:40;inset:0;background:#1421367d;display:flex;justify-content:center;align-items:flex-end}.modal[hidden]{display:none}.modalPanel{background:#f8f9fc;border-radius:27px 27px 0 0;max-width:820px;width:100%;max-height:94dvh;display:flex;flex-direction:column;box-shadow:0 -10px 50px #1b304733}.modalHeader{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #e6eaf0}.modalHeader strong{font-size:19px}.modalScroll{overflow:auto;padding:19px 20px;overscroll-behavior:contain}.modalFoot{padding:12px 20px calc(15px + env(safe-area-inset-bottom));background:#f8f9fc;border-top:1px solid #e4e9f0;display:flex;gap:10px}.modalFoot .btn{flex:1}.inputLabel{font-size:12px;color:#8791a1;margin:14px 0 7px;display:block;font-weight:630}.field{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #e3e7ee;background:white;color:#283444;font-size:15px}.field:focus{border-color:#52a1f8;outline:3px solid #218aff16}.flexFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.choiceTabs{display:flex;background:#e9edf4;border-radius:16px;padding:5px;gap:4px}.choiceTabs button{flex:1;background:transparent;border-radius:12px;padding:12px 7px;font-size:14px;color:#7d899b}.choiceTabs button.active{background:#fff;color:#1b82ee;font-weight:750;box-shadow:0 1px 6px #243d6520}.smallHint{font-size:12px;color:#8d98a6;line-height:1.7;margin-top:6px}.dim{color:#9da6b2}.secret{font-size:12px;color:#b04b4e}.mapping{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mapping .inputLabel{margin-top:7px}.previewWrap{overflow:auto;border-radius:12px;background:white;border:1px solid #e3e7ec;margin-top:10px}.previewTable{border-collapse:collapse;font-size:11px;min-width:600px;width:100%}.previewTable td,.previewTable th{border-bottom:1px solid #eef1f4;padding:9px 11px;text-align:left;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}.previewTable th{background:#eef3fa;color:#4a5b71}.infoPill{display:inline-flex;gap:5px;background:#eef5ff;border-radius:9px;color:#3475be;padding:5px 9px;font-size:12px}.toast{position:fixed;z-index:70;bottom:calc(104px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 34px);border-radius:13px;background:#263e5e;color:white;text-align:center;padding:12px 17px;font-size:13px;box-shadow:0 8px 30px #12243b50;display:none;line-height:1.6}.toast.on{display:block}.pageFoot{text-align:center;font-size:11px;line-height:1.7;color:#a0a9b7;margin-top:25px}.backRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.linkStyle{background:transparent;color:#1681ed;font-size:14px;padding:8px 3px}.hide{display:none!important}@media(min-width:700px){.content{padding:31px 36px}.header{padding-left:36px;padding-right:36px}.hero{padding:29px 31px}.modal{align-items:center}.modalPanel{max-width:660px;border-radius:24px;max-height:min(850px,94dvh)}.modalFoot{padding-bottom:15px}}@media(max-width:400px){.content{padding:17px 13px}.header{padding-left:14px;padding-right:14px}.hero{padding:22px 17px}.hero .mainNumber{font-size:30px}.accountRow{padding:14px 11px;gap:9px}.accountMoney{font-size:14px}.accountIcon{width:39px;height:39px}.mapping{grid-template-columns:1fr}.flexFields{grid-template-columns:1fr}.summaryTriplet{gap:5px}.miniCard b{font-size:14px}}
 
@@ -320,6 +321,11 @@ input[type="month"]{
     box-shadow: 0 0 0 3px rgba(33, 138, 255, 0.12);
     border-radius: 13px;
 }
+/* 年费看板内的二级弹窗 */
+.annualFeeNestedModal{
+  z-index:50;
+  background:rgba(20,33,54,.20);
+}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18M16 14h2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 3v9l7.8 4.5A9 9 0 1 1 12 3Zm3 0a9 9 0 0 1 6 9h-6z"/></symbol><symbol id="i-setting" viewBox="0 0 24 24"><path d="M9.20 4.72 L10.25 4.40 L10.37 2.74 L13.63 2.74 L13.75 4.40 L14.80 4.72 L15.17 4.87 L16.13 5.39 L17.39 4.30 L19.70 6.61 L18.61 7.87 L19.13 8.83 L19.28 9.20 L19.60 10.25 L21.26 10.37 L21.26 13.63 L19.60 13.75 L19.28 14.80 L19.13 15.17 L18.61 16.13 L19.70 17.39 L17.39 19.70 L16.13 18.61 L15.17 19.13 L14.80 19.28 L13.75 19.60 L13.63 21.26 L10.37 21.26 L10.25 19.60 L9.20 19.28 L8.83 19.13 L7.87 18.61 L6.61 19.70 L4.30 17.39 L5.39 16.13 L4.87 15.17 L4.72 14.80 L4.40 13.75 L2.74 13.63 L2.74 10.37 L4.40 10.25 L4.72 9.20 L4.87 8.83 L5.39 7.87 L4.30 6.61 L6.61 4.30 L7.87 5.39 L8.83 4.87 Z"/><circle cx="12" cy="12" r="3.1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol></svg>
 <div class="app"><header class="header"><div class="brand"><div class="logo">¥</div><div class="brandtext"><b>简账</b><small>无限账户 · 本地优先 · 无订阅</small></div></div><button class="circleBtn primaryCircle" aria-label="新建交易" data-act="newTx"><svg class="icon"><use href="#i-plus"/></svg></button></header><main class="content" id="content"></main><nav class="bottom"><button class="navBtn active" data-page="accounts"><svg class="icon"><use href="#i-wallet"/></svg>账户</button><button class="navBtn" data-page="ledger"><svg class="icon"><use href="#i-list"/></svg>交易</button><button class="navAdd" data-act="newTx" aria-label="记一笔"><svg class="icon"><use href="#i-plus"/></svg></button><button class="navBtn" data-page="reports"><svg class="icon"><use href="#i-chart"/></svg>报表</button><button class="navBtn" data-page="settings"><svg class="icon"><use href="#i-setting"/></svg>设置</button></nav></div>
@@ -392,6 +398,7 @@ function validate(obj){
     cycle: isCycle ? 'monthly' : 'once',
     archived: !!r.archived,
 filterTag: String(r.filterTag||'').slice(0,50),
+excludeTag: String(r.excludeTag||'').trim().slice(0,50),
 minExpenseAmount: Number.isSafeInteger(r.minExpenseAmount)&&r.minExpenseAmount>=0?r.minExpenseAmount:0,
 targetRelation: r.targetRelation==='OR'?'OR':'AND',
 startDate: isCycle ? '' : r.startDate,
@@ -716,6 +723,7 @@ function renderAccounts(){
 function calculateRewardStats(rule){
   const catSet=new Set(rule.includeCategories||[]);
   const filterTag=String(rule.filterTag||'');
+const excludeTag=String(rule.excludeTag||'').trim();
   const minExpenseAmount=
     Number.isSafeInteger(rule.minExpenseAmount)&&rule.minExpenseAmount>0
       ?rule.minExpenseAmount
@@ -726,6 +734,8 @@ function calculateRewardStats(rule){
 
   const matchTag=x=>
     !filterTag||(x.tags||[]).includes(filterTag);
+const isExcluded=x=>
+  !!excludeTag&&(x.tags||[]).includes(excludeTag);
 
   // 按分类计算实际纳入统计的金额
   const categoryAmount=x=>{
@@ -774,6 +784,7 @@ function calculateRewardStats(rule){
   // 第一部分：统计符合条件的消费及其关联退款
   for(const x of state.transactions){
     if(x.type!=='expense')continue;
+if(isExcluded(x))continue;
     if(x.from!==rule.accountId||!inPeriod(x))continue;
     if(x.amount<minExpenseAmount)continue;
     if(!matchTag(x))continue;
@@ -819,7 +830,8 @@ function calculateRewardStats(rule){
     const isCashback=x.type==='income'&&x.category==='银行返现';
 
     if(!isRefund&&!isCashback)continue;
-    if(!matchTag(x))continue;
+if(!matchTag(x))continue;
+if(isRefund&&isExcluded(x))continue;
 
     const amount=categoryAmount(x);
     if(amount<=0)continue;
@@ -1005,7 +1017,7 @@ if (f.waiverType === 'amount') {
       <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${fmt(progress, a.currency)}/${fmt(f.waiverTarget, a.currency)} ${f.useManual?'（手动）':''}</span>
       ${status}
     </div>
-    <div class="barTrack" style="height:6px">
+    <div class="barTrack" style="height:6px;margin:6px 0 10px">
       <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
     </div>`;
 } else if (f.waiverType === 'count') {
@@ -1021,7 +1033,7 @@ if (f.waiverType === 'amount') {
       <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${progress}/${f.waiverTarget}笔 ${f.useManual?'(手动)':''}</span>
       ${status}
     </div>
-    <div class="barTrack" style="height:6px">
+    <div class="barTrack" style="height:6px;margin:6px 0 10px">
       <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
     </div>`;
 } else if (f.waiverType === 'noAnnualFee') {
@@ -1042,7 +1054,7 @@ if (f.waiverType === 'amount') {
   ${days >= 0 ? '还有'+days+'天' : '已过期'}
 </span>` : ''}
         </div>
-        ${!isNoAnnualFee ? `<div style="font-size:11px;color:#a0a9b7;margin-top:2px">结算区间：${period.startStr.slice(5)} ~ ${period.endStr.slice(5)}</div>` : ''}
+        ${!isNoAnnualFee ? `<div style="font-size:11px;color:#a0a9b7;margin:6px 0;line-height:1.5">结算区间：${period.startStr.slice(5)} ~ ${period.endStr.slice(5)}</div>` : ''}
         ${progressHtml}
         ${canRecordProgress || canMarkWaived ? `
 <div style="display:grid;grid-template-columns:repeat(${Number(canRecordProgress)+Number(canMarkWaived)}, 1fr);gap:6px;margin-top:10px;">
@@ -1166,7 +1178,7 @@ const canMarkWaived = ['amount','count','points'].includes(f.waiverType);
       <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${fmt(progress, a.currency)}/${fmt(f.waiverTarget, a.currency)} ${f.useManual?'(手动)':''}</span>
       ${status}
     </div>
-    <div class="barTrack" style="height:6px">
+    <div class="barTrack" style="height:6px;margin:6px 0">
       <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
     </div>`;
 } else if (f.waiverType === 'count') {
@@ -1182,7 +1194,7 @@ const canMarkWaived = ['amount','count','points'].includes(f.waiverType);
       <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${progress}/${f.waiverTarget}笔 ${f.useManual?'(手动)':''}</span>
       ${status}
     </div>
-    <div class="barTrack" style="height:6px">
+    <div class="barTrack" style="height:6px;margin:6px 0">
       <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
     </div>`;
   } else if (f.waiverType === 'none') {
@@ -1200,7 +1212,7 @@ const canMarkWaived = ['amount','count','points'].includes(f.waiverType);
       <b style="font-size:13px">${E(f.name)}</b>
       <span style="font-size:11px;color:#788492;font-variant-numeric:tabular-nums">${f.waiverType === 'noAnnualFee' ? '' : (days >= 0 ? '还有'+days+'天' : '已过期')}</span>
     </div>
-    ${f.waiverType !== 'noAnnualFee' ? `<div style="font-size:11px;color:#a0a9b7;margin-top:2px">结算区间：${period.startStr.slice(5)} ~ ${period.endStr.slice(5)}</div>` : ''}
+    ${f.waiverType !== 'noAnnualFee' ? `<div style="font-size:11px;color:#a0a9b7;margin:6px 0;line-height:1.5">结算区间：${period.startStr.slice(5)} ~ ${period.endStr.slice(5)}</div>` : ''}
     ${progressHtml}
         <div style="display:grid;grid-template-columns:repeat(${2 + Number(canRecordProgress) + Number(canMarkWaived)}, 1fr);gap:6px;margin-top:10px;">
   <button class="btn tiny" style="padding:6px 0;font-size:12px" data-act="editAnnualFee" data-id="${E(f.id)}">编辑</button>
@@ -1250,7 +1262,7 @@ const rewardBlock=rewardRulesFor(a.id).map(r=>{
      ?`指定标签：${E(t.tag||'未设置')}`
      :isCount
        ?'有效消费笔数'
-       :'总消费净金额';
+       :'总消费净额';
 
    const currentText=isCount
      ?`${current}笔`
@@ -1261,7 +1273,7 @@ const rewardBlock=rewardRulesFor(a.id).map(r=>{
      :fmt(limit,a.currency);
 
    const remainingText=achieved
-     ?'✓ 已达成'
+     ?'已达成'
      :`还差${isCount
        ?`${Math.max(0,limit-current)}笔`
        :fmt(Math.max(0,limit-current),a.currency)}`;
@@ -1304,9 +1316,9 @@ const rewardBlock=rewardRulesFor(a.id).map(r=>{
      :'AND · 所有指标均达标';
 
    contentHtml=`
-     <div class="subtle" style="margin-bottom:10px">
-       当前周期：${E(period.label)}
-     </div>
+     <div class="subtle" style="margin-bottom:0">
+  当前周期：${E(period.label)}
+</div>
 
      <div class="kvline">
        <span>达标关系：${relationText}</span>
@@ -1732,8 +1744,68 @@ list.filter(x=>x.type==='expense').forEach(x=>{
 function renderSettings(){return `<div class="sectionTitle" style="margin-top:0"><h2>数据与设置</h2><span class="subtle">本地优先 · 无订阅</span></div><div class="stack"><div class="card settingsCard"><h3>MoneyWiz 数据迁移</h3><p>导入交易 CSV：自动匹配中文或英文字段，支持修改映射、预览、重复识别和无限创建账户。不会修改 MoneyWiz 原账本。附件和账单并不保证能通过 CSV 转移。</p><div class="settingsActions"><button class="btn" data-act="selectCsv">导入 MoneyWiz CSV</button><button class="btn" data-act="csvHelp">操作说明</button></div></div><div class="card settingsCard"><h3>分类图标与独立分类树</h3><p>收入与支出分别管理分类，内置图标和颜色设置。子分类可继承父分类图标；分类统计支持切换金额与交易笔数，历史交易按分类ID关联。</p><div class="settingsActions"><button class="btn" data-act="manageCategories">分类管理 / 图标与颜色</button></div></div><div class="card settingsCard"><h3>共享信用额度池</h3><p>同一币种的多张信用卡共享授信额度，各卡独立账单日、还款日和账单金额。</p><div class="settingsActions" style="margin-bottom:12px"><button class="btn" data-act="newPool">新建额度池</button></div><div class="stack">${(state.creditPools||[]).map(p=>`<button class="poolCard" data-act="editPool" data-id="${E(p.id)}"><div><b>${E(p.name)}</b><small>${E(p.currency)} · 额度 ${fmt(p.limit,p.currency)}</small></div><span style="font-size:12px;color:#929ca9;">编辑 ›</span></button>`).join('')}</div></div><div class="card settingsCard"><h3>多币种与汇率</h3><p>跨币种转账按实际转出与到账金额记录。报表折合人民币时采用你手动录入的汇率，不联网。</p><div class="settingsActions"><button class="btn" data-act="fxForm">管理报表汇率</button></div></div><div class="card settingsCard"><h3>完整备份与恢复</h3><p>JSON 文件包含账户、共享额度、交易、优惠、标签、附件和汇率。恢复会替换本应用现有账本。</p><div class="settingsActions"><button class="btn" data-act="backupJson">备份 JSON</button><button class="btn" data-act="restoreJson">恢复 JSON</button><button class="btn" data-act="exportCsv">导出交易 CSV</button></div></div><div class="card settingsCard"><h3>账户管理、独立分组及资产负债统计</h3><p>支持独立创建/拖动账户分组、批量移动账户和「贷款」账户类型。可在“编辑账户”中独立控制是否纳入资产负债统计，与首页隐藏互不影响。共 ${state.accounts.length}个账户、${state.transactions.length}笔交易。账户数量不限；关闭或删除主屏幕App可能丢失本地数据。</p><div class="settingsActions"><button class="btn" data-act="newAccount">新建账户</button><button class="btn" data-act="manageGroups">管理分组</button></div>${state.accounts.filter(a=>a.hidden).map(a=>`<button class="poolCard" data-act="editAccount" data-id="${E(a.id)}"><div><b>${E(a.name)}</b><small>已隐藏 · 点击编辑以恢复显示</small></div><span>编辑 ›</span></button>`).join('')}</div><div class="notice">⚠️ <b>数据安全：</b>数据只保存在当前浏览器或主屏幕 PWA 的 IndexedDB，不自动同步、不加密。请在真实迁移前完整备份 MoneyWiz，并定期导出 JSON 到独立、安全的位置。不要将私人账本文件放到公共网页托管目录。</div><div class="pageFoot">存储：${storage==='idb'?'IndexedDB':storage==='localStorage'?'localStorage 兼容模式':'无法持久保存'} · 简账 v4.2.2</div></div>`}
 
 function render(){document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('content').innerHTML=page==='accounts'?(accountDetail?renderAccountDetail():renderAccounts()):page==='ledger'?renderLedger():page==='reports'?renderReports():renderSettings();}
-function modal(title,body,foot){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalFoot').innerHTML=foot||'<button class="btn soft" data-act="closeModal">关闭</button>';$('modal').hidden=false;document.body.style.overflow='hidden'}
-function closeModal(){if(accountIconPreviewUrl){URL.revokeObjectURL(accountIconPreviewUrl);accountIconPreviewUrl=''}if(csvContext&&csvContext.mappingOpen)csvContext.mappingOpen=false;$('modal').hidden=true;document.body.style.overflow='';document.querySelector('#modal .circleBtn').style.display='grid';isForceModal=false;}
+function modalOnTop(title,body,foot){
+  $('annualFeeNestedModal')?.remove();
+
+  const overlay=document.createElement('div');
+  overlay.className='modal annualFeeNestedModal';
+  overlay.id='annualFeeNestedModal';
+
+  overlay.innerHTML=`
+    <div class="modalPanel" role="dialog" aria-modal="true">
+      <div class="modalHeader">
+        <button class="circleBtn" type="button" data-act="closeModal" aria-label="关闭">${ic('close')}</button>
+        <strong>${E(title)}</strong>
+        <span style="width:42px"></span>
+      </div>
+      <div class="modalScroll" id="annualFeeNestedBody">${body}</div>
+      <div class="modalFoot" id="annualFeeNestedFoot">${foot||'<button class="btn soft" data-act="closeModal">关闭</button>'}</div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+}
+function modal(title,body,foot){
+  // 年费看板打开期间，其他弹窗显示在第二层
+  if(
+    title!=='年费看板' &&
+    !$('modal').hidden &&
+    $('modalTitle').textContent==='年费看板'
+  ){
+    modalOnTop(title,body,foot);
+    return;
+  }
+
+  // 刷新年费看板时，先清除可能残留的第二层
+  if(title==='年费看板'){
+    $('annualFeeNestedModal')?.remove();
+  }
+
+  $('modalTitle').textContent=title;
+  $('modalBody').innerHTML=body;
+  $('modalFoot').innerHTML=foot||'<button class="btn soft" data-act="closeModal">关闭</button>';
+  $('modal').hidden=false;
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  // 优先关闭第二层，保留底下的年费看板
+  if($('annualFeeNestedModal')){
+    $('annualFeeNestedModal').remove();
+    return;
+  }
+
+  if(accountIconPreviewUrl){
+    URL.revokeObjectURL(accountIconPreviewUrl);
+    accountIconPreviewUrl='';
+  }
+
+  if(csvContext&&csvContext.mappingOpen)csvContext.mappingOpen=false;
+
+  $('modal').hidden=true;
+  document.body.style.overflow='';
+  document.querySelector('#modal .circleBtn').style.display='grid';
+  isForceModal=false;
+}
 function confirmModal(message, title='请确认'){
   return new Promise(resolve=>{
     window._confirmResolve = resolve;
@@ -2256,7 +2328,7 @@ function rewardHistoryBlock(ruleId){
 
     const summary=stats
       ?`
-        <div class="notice blueTint" style="margin-top:10px">
+        <div class="notice blueTint" style="margin-top:0">
           总消费：${fmt(stats.totalSpent,currency)}<br>
           退款：${fmt(stats.totalRefunded,currency)}<br>
           银行返现：${fmt(stats.cashback,currency)}<br>
@@ -2277,7 +2349,7 @@ function rewardHistoryBlock(ruleId){
       `).join('');
 
     const targetRows=hasSnapshot
-      ?x.targetResults.map(t=>{
+  ?x.targetResults.map((t,index)=>{
           const isCount=t.metric==='netCount';
           const current=Number(t.current)||0;
           const limit=Number(t.value)||0;
@@ -2301,7 +2373,7 @@ function rewardHistoryBlock(ruleId){
             ?'有效消费笔数'
             :t.metric==='tagNet'
               ?`指定标签：${E(t.tag||'')}`
-              :'总消费净金额';
+              :'总消费净额';
 
           return `
   <div style="
@@ -2310,8 +2382,8 @@ function rewardHistoryBlock(ruleId){
     column-gap:12px;
     row-gap:7px;
     align-items:center;
-    padding:12px 0;
-    border-bottom:1px solid #f0f2f5;
+    padding:${index===0?'6px':'12px'} 0;
+border-bottom:1px solid #f0f2f5;
   ">
     <b style="
       min-width:0;
@@ -2341,21 +2413,15 @@ function rewardHistoryBlock(ruleId){
     </small>
 
     <span style="
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      white-space:nowrap;
-      font-size:11px;
-      font-weight:700;
-      border-radius:7px;
-      padding:4px 9px;
-      justify-self:end;
-      ${achieved
-        ?'background:#e8f8f0;color:#168a55;border:1px solid #cdeedd'
-        :'background:#f2f4f7;color:#8794a7;border:1px solid #e5e9ef'}
-    ">
-      ${remaining}
-    </span>
+  display:inline-block;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:650;
+  justify-self:end;
+  color:${achieved?'#168a55':'#8794a7'};
+">
+  ${remaining}
+</span>
   </div>
 `;
         }).join('')
@@ -2371,7 +2437,7 @@ function rewardHistoryBlock(ruleId){
             查看指标完成情况
           </summary>
 
-          <div style="padding-top:10px">
+          <div style="padding-top:16px">
             ${summary}
             ${tagRows}
             <div style="margin-top:10px">
@@ -2446,8 +2512,8 @@ function rewardRuleForm(id='',accountId=''){
 
       <label class="inputLabel" style="margin-top:0">考核指标</label>
       <select class="field targetMetric">
-        <option value="totalNet" ${metric==='totalNet'?'selected':''}>总消费净金额</option>
-        <option value="tagNet" ${metric==='tagNet'?'selected':''}>指定标签净消费金额</option>
+        <option value="totalNet" ${metric==='totalNet'?'selected':''}>总消费净额</option>
+        <option value="tagNet" ${metric==='tagNet'?'selected':''}>指定标签消费净额</option>
         <option value="netCount" ${metric==='netCount'?'selected':''}>有效消费笔数</option>
       </select>
 
@@ -2470,8 +2536,8 @@ function rewardRuleForm(id='',accountId=''){
         value="${displayValue}">
 
       <button type="button" class="btn tiny warn"
-        data-act="removeRewardTarget"
-        style="margin-top:10px">删除此指标</button>
+  data-act="removeRewardTarget"
+  style="width:100%;margin-top:10px;font-size:14px">删除此指标</button>
     </div>
   `;
 }).join('');
@@ -2490,18 +2556,51 @@ function rewardRuleForm(id='',accountId=''){
   inputmode="decimal"
   placeholder="例如：100.00"
   value="${r?.minExpenseAmount?(r.minExpenseAmount/100).toFixed(2):''}">
-<p class="smallHint">只筛选达到该金额门槛的消费交易；退款和银行返现不受此门槛限制。不填写或填写0表示不限制。</p><label class="inputLabel">指定标签过滤（选填）</label>
+<p class="smallHint">只筛选达到该金额门槛的消费交易；退款和银行返现不受此门槛限制。不填写或填写0表示不限制。</p><label class="inputLabel">交易范围标签过滤（选填）</label>
 <input class="field" name="filterTag" maxlength="50"
 value="${E(r?.filterTag||'')}" placeholder="例如：餐饮专享">
-<p class="smallHint">仅统计带有该标签的消费；不填写则不限制标签。</p><label class="inputLabel">多指标达标关系</label>
+<p class="smallHint">仅统计带有该标签的消费；不填写则不限制标签。</p>
+
+<label class="inputLabel">排除标签（选填）</label>
+<input class="field" name="excludeTag" maxlength="50"
+value="${E(r?.excludeTag||'')}" placeholder="例如：分期">
+<p class="smallHint">带有该标签的消费不计入任何考核指标；关联退款随原消费一并排除。不填写则不排除交易。</p>
+
+<label class="inputLabel">多指标达标关系</label>
 <select class="field" name="targetRelation">
   <option value="AND" ${!r||r.targetRelation!=='OR'?'selected':''}>AND：所有指标均达标</option>
   <option value="OR" ${r?.targetRelation==='OR'?'selected':''}>OR：任一指标达标</option>
 </select>
 <p class="smallHint">多个考核指标之间的关系，可选择全部满足或任一满足。</p>
 
-<label class="inputLabel">考核指标（可添加多个）</label><div id="rewardTargetRows">${targets}</div><button type="button" class="btn tiny soft" data-act="addRewardTarget">添加档位</button>
-<label class="inlineCheck" style="margin-top:16px"><input type="checkbox" name="isArchived" ${r?.archived?'checked':''}> 归档（停止追踪该规则）</label>
+<label class="inputLabel">考核指标（可添加多个）</label><div id="rewardTargetRows">${targets}</div><button type="button" class="btn tiny soft"
+  data-act="addRewardTarget"
+  style="width:100%;margin-top:8px;font-size:14px">
+添加档位
+</button>
+<label class="inlineCheck"
+  <label class="inlineCheck"
+  style="
+    width:100%;
+    min-height:48px;
+    margin:16px 0 0;
+    padding:12px 14px;
+    box-sizing:border-box;
+    background:#fff;
+    border:1px solid #e2e7ef;
+    border-radius:14px;
+    cursor:pointer;
+    justify-content:center;
+    position:relative;
+  ">
+  <input type="checkbox"
+    name="isArchived"
+    style="width:18px;height:18px;flex:none;accent-color:#2584f6;margin:0"
+    ${r?.archived?'checked':''}>
+  <span style="font-size:14px;font-weight:600;color:#425166">
+    归档（停止追踪该规则）
+  </span>
+</label>
 <p class="smallHint">勾选归档后，账户列表将不再高亮该活动，也不再计算新周期的进度，但历史记录会保留。</p>
 </form>`,`<button class="btn" data-act="closeModal">取消</button>${r?`<button class="btn warn" data-act="deleteRewardRule" data-id="${E(r.id)}">删除</button>`:''}<button class="btn blue" data-act="saveRewardRule" data-id="${E(accId)}">保存</button>`);
 }function rewardQuickRange(kind){
@@ -2524,8 +2623,8 @@ function addRewardTargetRow(){
  row.innerHTML=`
    <label class="inputLabel" style="margin-top:0">考核指标</label>
    <select class="field targetMetric">
-     <option value="totalNet">总消费净金额</option>
-     <option value="tagNet">指定标签净消费金额</option>
+     <option value="totalNet">总消费净额</option>
+     <option value="tagNet">指定标签消费净额</option>
      <option value="netCount">有效消费笔数</option>
    </select>
 
@@ -2540,9 +2639,10 @@ function addRewardTargetRow(){
      step="any" inputmode="decimal" placeholder="目标金额或笔数">
 
    <button type="button" class="btn tiny warn"
-     data-act="removeRewardTarget" style="margin-top:10px">
+     data-act="removeRewardTarget"
+     style="width:100%;margin-top:10px;font-size:14px">
      删除此指标
-   </button>
+</button>
  `;
 
  box.appendChild(row);
@@ -2565,12 +2665,38 @@ async function saveRewardRule(accountId){
  const includeCategories=[...document.querySelectorAll('.rewardCat:checked')].map(x=>x.value);
  const allCats=[...document.querySelectorAll('.rewardCat')].map(x=>x.value);
  const include=includeCategories.length===allCats.length?[]:includeCategories;
- const targets=[...document.querySelectorAll('[data-target-row]')].map(row=>{
+ // 指定标签指标必须同时填写标签名称和目标数值
+const targetRows=[...document.querySelectorAll('[data-target-row]')];
+
+for(const row of targetRows){
+  const metric=row.querySelector('.targetMetric')?.value||'totalNet';
+  if(metric!=='tagNet')continue;
+
+  const tag=String(row.querySelector('.targetTag')?.value||'').trim();
+  const rawValue=String(row.querySelector('.targetAmount')?.value||'').trim();
+
+  if(!tag){
+    t('请填写指定标签名称');
+    row.querySelector('.targetTag')?.focus();
+    row.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  if(!rawValue){
+    t('请填写该标签的目标金额');
+    row.querySelector('.targetAmount')?.focus();
+    row.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+}
+const old=editing&&(state.rewardRules||[]).find(x=>x.id===editing);
+const targets=targetRows.map(row=>{
   const metric=row.querySelector('.targetMetric')?.value||'totalNet';
   const rawValue=String(row.querySelector('.targetAmount')?.value||'').trim();
 
+    // 指定标签指标必须同时填写标签名称和目标数值
   // 空白目标行不保存
-  if(!rawValue)return null;
+if(!rawValue)return null;
 
   const number=Number(rawValue);
   if(!Number.isFinite(number)||number<=0){
@@ -2593,31 +2719,59 @@ async function saveRewardRule(accountId){
     row.querySelector('.targetTag')?.value||''
   ).trim();
 
-  if(metric==='tagNet'&&!tag){
-    throw Error('指定标签净消费金额指标必须填写标签名称');
-  }
 
-  const label=row.querySelector('.targetLabel')?.value.trim()||'';
-  const currency=account(accountId).currency;
+  const labelInput=String(
+  row.querySelector('.targetLabel')?.value||''
+).trim();
 
-  const defaultLabel=metric==='netCount'
-    ?`消费满${value}笔`
-    :metric==='tagNet'
-      ?`${tag}消费满${fmt(value,currency)}`
-      :`总消费满${fmt(value,currency)}`;
+const currency=account(accountId).currency;
+
+const defaultLabel=metric==='netCount'
+  ?`消费满${value}笔`
+  :metric==='tagNet'
+    ?`${tag}消费满${fmt(value,currency)}`
+    :`总消费满${fmt(value,currency)}`;
+
+// 判断原名称是否为系统自动生成
+const wasAutoGenerated=(old?.targets||[]).some(oldTarget=>{
+  const oldMetric=['totalNet','tagNet','netCount'].includes(oldTarget.metric)
+    ?oldTarget.metric
+    :'totalNet';
+
+  const oldValue=Number.isSafeInteger(oldTarget.value)
+    ?oldTarget.value
+    :(Number.isSafeInteger(oldTarget.amount)?oldTarget.amount:0);
+
+  const oldTag=String(oldTarget.tag||'').trim();
+
+  const oldDefaultLabel=oldMetric==='netCount'
+    ?`消费满${oldValue}笔`
+    :oldMetric==='tagNet'
+      ?`${oldTag}消费满${fmt(oldValue,currency)}`
+      :`总消费满${fmt(oldValue,currency)}`;
+
+  return labelInput!=='' &&
+    labelInput===String(oldTarget.label||'') &&
+    labelInput===oldDefaultLabel;
+});
+
+// 自动生成名称随考核条件更新；手动名称保持不变
+const finalLabel=(!labelInput||wasAutoGenerated)
+  ?defaultLabel
+  :labelInput;
 
   return {
     metric,
     value,
     amount:value,
     tag:metric==='tagNet'?tag:'',
-    label:label||defaultLabel
+    label:finalLabel
   };
 }).filter(Boolean);
 
 if(!targets.length)throw Error('至少设置一个目标指标');
- const old=editing&&(state.rewardRules||[]).find(x=>x.id===editing);
 const filterTag = String(form.get('filterTag')||'').trim();
+const excludeTag = String(form.get('excludeTag')||'').trim().slice(0,50);
 
 const minExpenseRaw=String(form.get('minExpenseAmount')||'').trim();
 const minExpenseAmount=minExpenseRaw===''?0:cents(minExpenseRaw);
@@ -2635,8 +2789,9 @@ const isArchived = form.get('isArchived') === 'on';
    name,
    cycle:isCycle?'monthly':'once',
    archived:isArchived,
-   filterTag,
-   minExpenseAmount,
+filterTag,
+excludeTag,
+minExpenseAmount,
    targetRelation,
    startDate: isCycle?'':startDate, endDate: isCycle?'':endDate, 
    startDay, endDay, includeCategories:include, targets, 
@@ -2884,8 +3039,20 @@ if(name==='deleteAnnualFee'){
 }
 
 if(name==='confirmDeleteAnnualFee'){
+  const returnToDashboard = $('modalTitle')?.textContent === '年费看板';
+
   state.annualFees = state.annualFees.filter(x=>x.id!==id);
-  await save(); closeModal(); render(); t('已删除'); return;
+  await save();
+  closeModal();
+
+  if(returnToDashboard){
+    viewAllAnnualFees();
+  }else{
+    render();
+  }
+
+  t('已删除');
+  return;
 }
 if(name==='payAnnualFee'){
   const f = state.annualFees.find(x=>x.id===id);
@@ -3003,7 +3170,18 @@ console.log('即将保存的年费规则：', newFee);
     ackList = ackList.filter(item => !item.startsWith(oldId + '_' + todayStr));
     localStorage.setItem('jz_fee_ack_list', JSON.stringify(ackList));
   }
-  await save(); closeModal(); render(); t('年费规则已保存');
+  const returnToDashboard = $('modalTitle')?.textContent === '年费看板';
+
+await save();
+closeModal();
+
+if(returnToDashboard){
+  viewAllAnnualFees();
+}else{
+  render();
+}
+
+t('年费规则已保存');
   return;
 }
 if(name==='clearJumpFilter'){
