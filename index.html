@@ -393,13 +393,16 @@ function validate(obj){
   const validStart = isCycle ? true : /^\d{4}-\d{2}-\d{2}$/.test(r.startDate||'');
   const validEnd = isCycle ? true : /^\d{4}-\d{2}-\d{2}$/.test(r.endDate||'');
   if(!validStart || !validEnd) return null;
-  return {
+  const legacyMinExpenseAmount=
+  Number.isSafeInteger(r.minExpenseAmount)&&r.minExpenseAmount>=0
+    ?r.minExpenseAmount
+    :0;
+return {
     id:r.id, accountId:r.accountId, name:r.name.slice(0,160),
     cycle: isCycle ? 'monthly' : 'once',
     archived: !!r.archived,
 filterTag: String(r.filterTag||'').slice(0,50),
-excludeTag: String(r.excludeTag||'').trim().slice(0,50),
-minExpenseAmount: Number.isSafeInteger(r.minExpenseAmount)&&r.minExpenseAmount>=0?r.minExpenseAmount:0,
+excludeTag: String(r.excludeTag||'').trim().slice(0,1200),
 targetRelation: r.targetRelation==='OR'?'OR':'AND',
 startDate: isCycle ? '' : r.startDate,
     endDate: isCycle ? '' : r.endDate,
@@ -429,13 +432,18 @@ startDate: isCycle ? '' : r.startDate,
   // 指定标签金额目标必须有标签名称
   if(metric==='tagNet'&&!tag)return null;
 
+const targetMinExpenseAmount=
+  Number.isSafeInteger(t.minExpenseAmount)&&t.minExpenseAmount>=0
+    ?t.minExpenseAmount
+    :legacyMinExpenseAmount;
     return {
     metric,
     value,
     amount:value,
     tag:metric==='tagNet'?tag:'',
-    label:String(t.label||'').slice(0,80)
-  };
+    label:String(t.label||'').slice(0,80),
+    minExpenseAmount:targetMinExpenseAmount
+};
 }).filter(Boolean),
     createdAt:String(r.createdAt||'')
   };
@@ -523,13 +531,13 @@ function sortedAccounts(list){
     for(const r of activeRules){
       const period=getPeriodRange(r);
 
-      const stats=calculateRewardStats({
-        ...r,
-        startDate:period.start,
-        endDate:period.end
-      });
+      const periodRule={
+  ...r,
+  startDate:period.start,
+  endDate:period.end
+};
 
-      if(!rewardRuleAchieved(r,stats)){
+if(!rewardRuleAchieved(periodRule)){
         allAchieved=false;
         break;
       }
@@ -672,13 +680,13 @@ if (hasReward) {
   isAchieved = true; // 假设全部达成
   for (const r of activeRules) {
     const period = getPeriodRange(r);
-        const stats = calculateRewardStats({
-      ...r,
-      startDate:period.start,
-      endDate:period.end
-    });
+        const periodRule={
+  ...r,
+  startDate:period.start,
+  endDate:period.end
+};
 
-    if(!rewardRuleAchieved(r,stats)){
+if(!rewardRuleAchieved(periodRule)){
       isAchieved=false;
       break;
     } // 只要有一个没达标，就是 false
@@ -720,14 +728,20 @@ function renderAccounts(){
  const groupBar=`<div class="sectionTitle" style="margin:20px 0; align-items:center;"><h2>账户列表</h2><div class="accountTools" style="align-items:center;"><button class="btn tiny" data-act="sortAccounts">拖动排序</button><button class="btn tiny" data-act="manageGroups">管理分组</button><button class="btn tiny" data-act="viewAllAnnualFees">年费看板</button><button class="btn tiny" data-act="newAccount">新建账户</button></div></div><div class="accountSearch"><span>${ic('search')}</span><input id="accountSearchQ" type="search" autocomplete="off" placeholder="搜索账户名称、分组、币种或卡尾号" value="${E(accountSearch)}" aria-label="搜索账户"></div>`;
  return `${storage==='unavailable'?'<div class="notice">当前浏览器无法持久保存数据。请用正常浏览器或 HTTPS 安装 PWA 后再导入账本。</div>':''}${hero}${pools}${groupBar}<div id="accountsBody">${accountListsHtml()}</div><div class="pageFoot">请定期导出完整 JSON 备份，切勿将此浏览器作为唯一账本副本</div>`
 }
-function calculateRewardStats(rule){
+function calculateRewardStats(rule,minExpenseAmount=0){
   const catSet=new Set(rule.includeCategories||[]);
   const filterTag=String(rule.filterTag||'');
-const excludeTag=String(rule.excludeTag||'').trim();
-  const minExpenseAmount=
-    Number.isSafeInteger(rule.minExpenseAmount)&&rule.minExpenseAmount>0
-      ?rule.minExpenseAmount
-      :0;
+
+const excludeTags=new Set(
+  String(rule.excludeTag||'')
+    .split(/[,，、;；\r\n]+/)
+    .map(tag=>tag.trim())
+    .filter(Boolean)
+);
+  minExpenseAmount=
+  Number.isSafeInteger(minExpenseAmount)&&minExpenseAmount>0
+    ?minExpenseAmount
+    :0;
 
   const inPeriod=x=>
     x.date>=rule.startDate&&x.date<=rule.endDate;
@@ -735,7 +749,7 @@ const excludeTag=String(rule.excludeTag||'').trim();
   const matchTag=x=>
     !filterTag||(x.tags||[]).includes(filterTag);
 const isExcluded=x=>
-  !!excludeTag&&(x.tags||[]).includes(excludeTag);
+  excludeTags.size>0&&(x.tags||[]).some(tag=>excludeTags.has(tag));
 
   // 按分类计算实际纳入统计的金额
   const categoryAmount=x=>{
@@ -869,6 +883,27 @@ if(isRefund&&isExcluded(x))continue;
   };
 }
 
+// 按指标的单笔金额门槛获取独立统计结果
+// 相同门槛只计算一次，避免重复遍历交易
+function createRewardStatsResolver(rule){
+  const cache=new Map();
+
+  return target=>{
+    const minExpenseAmount=
+      Number.isSafeInteger(target?.minExpenseAmount)&&target.minExpenseAmount>0
+        ?target.minExpenseAmount
+        :0;
+
+    if(!cache.has(minExpenseAmount)){
+      cache.set(
+        minExpenseAmount,
+        calculateRewardStats(rule,minExpenseAmount)
+      );
+    }
+
+    return cache.get(minExpenseAmount);
+  };
+}
 // 保留旧接口，现有页面暂时不需要改动
 function rewardNet(rule){
   return calculateRewardStats(rule).totalNet;
@@ -902,11 +937,15 @@ function rewardTargetMet(stats,target){
 }
 
 // 判断一条规则是否达标
-function rewardRuleAchieved(rule,stats){
+function rewardRuleAchieved(rule){
   const targets=Array.isArray(rule.targets)?rule.targets:[];
   if(!targets.length)return false;
 
-  const results=targets.map(t=>rewardTargetMet(stats,t));
+  const statsForTarget=createRewardStatsResolver(rule);
+
+  const results=targets.map(t=>
+    rewardTargetMet(statsForTarget(t),t)
+  );
 
   return rule.targetRelation==='OR'
     ?results.some(Boolean)
@@ -1239,19 +1278,22 @@ const rewardBlock=rewardRulesFor(a.id).map(r=>{
   const isArchived = !!r.archived;
  const period = getPeriodRange(r);
 
- const stats = isArchived ? null : calculateRewardStats({
-   ...r,
-   startDate:period.start,
-   endDate:period.end
- });
+ const periodRule={
+  ...r,
+  startDate:period.start,
+  endDate:period.end
+};
+
+const statsForTarget=createRewardStatsResolver(periodRule);
 
  const targets=Array.isArray(r.targets)?r.targets:[];
 
- const targetRows=targets.map(t=>{
+ const targetRows=isArchived?'':targets.map(t=>{
    const metric=t.metric||'totalNet';
    const limit=rewardTargetLimit(t);
-   const current=rewardTargetCurrent(stats,t);
-   const achieved=rewardTargetMet(stats,t);
+const targetStats=statsForTarget(t);
+const current=rewardTargetCurrent(targetStats,t);
+const achieved=rewardTargetMet(targetStats,t);
    const pct=limit>0
      ?Math.min(100,Math.round(current/limit*100))
      :0;
@@ -1290,8 +1332,11 @@ const rewardBlock=rewardRulesFor(a.id).map(r=>{
        </div>
 
        <div class="subtle" style="margin-top:7px">
-         ${metricName} · ${currentText} / ${limitText}
-       </div>
+  ${metricName} · ${currentText} / ${limitText}
+  ${Number.isSafeInteger(t.minExpenseAmount)&&t.minExpenseAmount>0
+    ?` · 单笔门槛 ≥${fmt(t.minExpenseAmount,a.currency)}`
+    :''}
+</div>
 
        <div class="barTrack" style="margin-top:9px">
          <div class="barFill" style="width:${pct}%"></div>
@@ -1300,7 +1345,7 @@ const rewardBlock=rewardRulesFor(a.id).map(r=>{
    `;
  }).join('');
 
- const ruleAchieved=!isArchived&&rewardRuleAchieved(r,stats);
+ const ruleAchieved=!isArchived&&rewardRuleAchieved(periodRule);
 
  let contentHtml = '';
 
@@ -1327,9 +1372,7 @@ const rewardBlock=rewardRulesFor(a.id).map(r=>{
        </b>
      </div>
 
-     ${r.minExpenseAmount>0
-       ?`<div class="smallHint">单笔消费门槛：≥${fmt(r.minExpenseAmount,a.currency)}</div>`
-       :''}
+     
 
      <div style="margin-top:10px">
        ${targetRows}
@@ -2139,16 +2182,20 @@ function checkRewardHistory(){
   const updatePeriodHistory=(rule,period)=>{
     if(!period.start||!period.end||period.end>=todayStr)return;
 
-    const stats=calculateRewardStats({
-      ...rule,
-      startDate:period.start,
-      endDate:period.end
-    });
+    const periodRule={
+  ...rule,
+  startDate:period.start,
+  endDate:period.end
+};
+
+const stats=calculateRewardStats(periodRule);
+const statsForTarget=createRewardStatsResolver(periodRule);
 
     const targets=(rule.targets||[]).map(t=>{
       const metric=t.metric||'totalNet';
-      const value=rewardTargetLimit(t);
-      const current=rewardTargetCurrent(stats,t);
+const value=rewardTargetLimit(t);
+const targetStats=statsForTarget(t);
+const current=rewardTargetCurrent(targetStats,t);
 
       let defaultLabel='';
 
@@ -2161,13 +2208,14 @@ function checkRewardHistory(){
       }
 
       return {
-        metric,
-        tag:t.tag||'',
-        value,
-        label:t.label||defaultLabel,
-        current,
-        achieved:rewardTargetMet(stats,t)
-      };
+  metric,
+  tag:t.tag||'',
+  value,
+  label:t.label||defaultLabel,
+  current,
+  minExpenseAmount:t.minExpenseAmount||0,
+  achieved:rewardTargetMet(targetStats,t)
+};
     });
 
     const achieved=targets
@@ -2200,7 +2248,7 @@ function checkRewardHistory(){
       historyStats,
       targetResults:targets,
       targetRelation,
-      ruleAchieved:rewardRuleAchieved(rule,stats)
+      ruleAchieved:rewardRuleAchieved(periodRule)
     };
 
     const exists=state.rewardHistory.find(
@@ -2326,27 +2374,47 @@ function rewardHistoryBlock(ruleId){
 
     const stats=x.historyStats;
 
-    const summary=stats
-      ?`
-        <div class="notice blueTint" style="margin-top:0">
-          总消费：${fmt(stats.totalSpent,currency)}<br>
-          退款：${fmt(stats.totalRefunded,currency)}<br>
-          银行返现：${fmt(stats.cashback,currency)}<br>
-          净消费：${fmt(stats.totalNet,currency)}<br>
-          有效消费：${stats.netCount}笔
-        </div>
-      `
-      :`<div class="smallHint" style="margin-top:8px">
-          历史净消费：${fmt(x.net||0,currency)}
-        </div>`;
-
     const tagRows=Object.entries(stats?.tagNet||{})
-      .map(([tag,value])=>`
-        <div class="kvline">
-          <span>${E(tag)}净消费</span>
-          <b>${fmt(value,currency)}</b>
+  .map(([tag,value])=>`
+    <div class="kvline">
+      <span>${E(tag)}净消费</span>
+      <b>${fmt(value,currency)}</b>
+    </div>
+  `).join('');
+
+const summary=stats
+  ?`
+    <div class="notice blueTint" style="margin-top:0;padding:10px 12px">
+      <div class="kvline">
+        <span>总消费</span>
+        <b>${fmt(stats.totalSpent,currency)}</b>
+      </div>
+      <div class="kvline">
+        <span>退款</span>
+        <b>${fmt(stats.totalRefunded,currency)}</b>
+      </div>
+      <div class="kvline">
+        <span>银行返现</span>
+        <b>${fmt(stats.cashback,currency)}</b>
+      </div>
+      <div class="kvline">
+        <span>净消费</span>
+        <b>${fmt(stats.totalNet,currency)}</b>
+      </div>
+      <div class="kvline">
+        <span>有效消费</span>
+        <b>${stats.netCount}笔</b>
+      </div>
+      ${tagRows ? `
+        <div style="margin-top:6px">
+          ${tagRows}
         </div>
-      `).join('');
+      ` : ''}
+    </div>
+  `
+  :`<div class="smallHint" style="margin-top:8px">
+      历史净消费：${fmt(x.net||0,currency)}
+    </div>`;
 
     const targetRows=hasSnapshot
   ?x.targetResults.map((t,index)=>{
@@ -2409,7 +2477,9 @@ border-bottom:1px solid #f0f2f5;
       color:#8794a7;
       line-height:1.4;
     ">
-      ${metricName}
+      ${metricName}${Number(t.minExpenseAmount)>0
+  ?` · 单笔门槛 ≥${fmt(t.minExpenseAmount,currency)}`
+  :''}
     </small>
 
     <span style="
@@ -2439,7 +2509,6 @@ border-bottom:1px solid #f0f2f5;
 
           <div style="padding-top:16px">
             ${summary}
-            ${tagRows}
             <div style="margin-top:10px">
               <b style="font-size:13px">各项考核指标</b>
               <div class="smallHint">
@@ -2505,7 +2574,15 @@ function rewardRuleForm(id='',accountId=''){
   const displayValue=metric==='netCount'
     ?(value||'')
     :(value?(value/100).toFixed(2):'');
+const minExpenseAmount=
+  Number.isSafeInteger(t.minExpenseAmount)&&t.minExpenseAmount>0
+    ?t.minExpenseAmount
+    :0;
 
+const displayMinExpenseAmount=
+  minExpenseAmount>0
+    ?(minExpenseAmount/100).toFixed(2)
+    :'';
   return `
     <div data-target-row
       style="border:1px solid #e5eaf1;background:#fff;border-radius:14px;padding:12px;margin:9px 0">
@@ -2534,7 +2611,15 @@ function rewardRuleForm(id='',accountId=''){
         inputmode="decimal"
         placeholder="${metric==='netCount'?'目标笔数':'目标金额'}"
         value="${displayValue}">
-
+<label class="inputLabel">单笔消费金额门槛（选填）</label>
+<input class="field targetMinExpenseAmount"
+  type="number" min="0" step="0.01"
+  inputmode="decimal"
+  placeholder="例如：100.00"
+  value="${displayMinExpenseAmount}">
+<p class="smallHint">
+  只将单笔金额达到该门槛的消费计入此项指标；不填写或填写0表示不限制。
+</p>
       <button type="button" class="btn tiny warn"
   data-act="removeRewardTarget"
   style="width:100%;margin-top:10px;font-size:14px">删除此指标</button>
@@ -2547,24 +2632,15 @@ function rewardRuleForm(id='',accountId=''){
 <div class="choiceTabs" style="margin-bottom:10px" id="rewardCycleTabs"><button type="button" class="${!isCycle?'active':''}" data-rcycle="once">单次活动</button><button type="button" class="${isCycle?'active':''}" data-rcycle="monthly">每月循环</button></div>
 <div id="cycleOnceBox" class="${isCycle?'hide':''}"><div class="flexFields"><div><label class="inputLabel">开始日期</label><input class="field" type="date" name="startDate" required value="${E(r?.startDate||curMonth()+'-01')}"></div><div><label class="inputLabel">结束日期</label><input class="field" type="date" name="endDate" required value="${E(r?.endDate||now())}"></div></div></div>
 <div id="cycleMonthlyBox" class="${isCycle?'':'hide'}"><div class="flexFields"><div><label class="inputLabel">每月开始日</label><input class="field" type="number" name="startDay" min="1" max="31" value="${r?.startDay||1}"></div><div><label class="inputLabel">每月结束日</label><input class="field" type="number" name="endDay" min="1" max="31" value="${r?.endDay||31}"></div></div><p class="smallHint">若当月没有 30/31 日，系统将自动视为当月最后一天。结束日小于开始日时，代表跨月（如 5号-次月4号）。</p></div>
-<label class="inputLabel">统计分类（默认全选）</label><div class="settingsActions" style="margin-bottom:6px"><button type="button" class="btn tiny" data-act="rewardCatAll">全选</button><button type="button" class="btn tiny" data-act="rewardCatNone">清空</button></div><div class="advOptions" style="max-height:180px;border:1px solid #e6ebf2;border-radius:12px">${catOptions.map(c=>`<label class="advCheck"><input type="checkbox" class="rewardCat" value="${E(c)}" ${include.length===0||include.includes(c)?'checked':''}><span>${E(c)}</span></label>`).join('')||'<span class="smallHint">该账户暂无分类</span>'}</div><label class="inputLabel">单笔消费金额门槛（选填）</label>
-<input class="field"
-  name="minExpenseAmount"
-  type="number"
-  min="0"
-  step="0.01"
-  inputmode="decimal"
-  placeholder="例如：100.00"
-  value="${r?.minExpenseAmount?(r.minExpenseAmount/100).toFixed(2):''}">
-<p class="smallHint">只筛选达到该金额门槛的消费交易；退款和银行返现不受此门槛限制。不填写或填写0表示不限制。</p><label class="inputLabel">交易范围标签过滤（选填）</label>
+<label class="inputLabel">统计分类（默认全选）</label><div class="settingsActions" style="margin-bottom:6px"><button type="button" class="btn tiny" data-act="rewardCatAll">全选</button><button type="button" class="btn tiny" data-act="rewardCatNone">清空</button></div><div class="advOptions" style="max-height:180px;border:1px solid #e6ebf2;border-radius:12px">${catOptions.map(c=>`<label class="advCheck"><input type="checkbox" class="rewardCat" value="${E(c)}" ${include.length===0||include.includes(c)?'checked':''}><span>${E(c)}</span></label>`).join('')||'<span class="smallHint">该账户暂无分类</span>'}</div><label class="inputLabel">交易范围标签过滤（选填）</label>
 <input class="field" name="filterTag" maxlength="50"
 value="${E(r?.filterTag||'')}" placeholder="例如：餐饮专享">
 <p class="smallHint">仅统计带有该标签的消费；不填写则不限制标签。</p>
 
 <label class="inputLabel">排除标签（选填）</label>
-<input class="field" name="excludeTag" maxlength="50"
-value="${E(r?.excludeTag||'')}" placeholder="例如：分期">
-<p class="smallHint">带有该标签的消费不计入任何考核指标；关联退款随原消费一并排除。不填写则不排除交易。</p>
+<input class="field" name="excludeTag" maxlength="1200"
+value="${E(r?.excludeTag||'')}" placeholder="例如：分期、退款、测试">
+<p class="smallHint">可填写多个标签，以逗号、顿号或分号分隔。交易带有其中任意一个标签，即不计入考核；关联退款随原消费一并排除。不填写则不排除交易。</p>
 
 <label class="inputLabel">多指标达标关系</label>
 <select class="field" name="targetRelation">
@@ -2637,7 +2713,13 @@ function addRewardTargetRow(){
    <label class="inputLabel">达标数值</label>
    <input class="field targetAmount" type="number" min="0.01"
      step="any" inputmode="decimal" placeholder="目标金额或笔数">
-
+<label class="inputLabel">单笔消费金额门槛（选填）</label>
+<input class="field targetMinExpenseAmount"
+  type="number" min="0" step="0.01"
+  inputmode="decimal" placeholder="例如：100.00">
+<p class="smallHint">
+  只将单笔金额达到该门槛的消费计入此项指标；不填写或填写0表示不限制。
+</p>
    <button type="button" class="btn tiny warn"
      data-act="removeRewardTarget"
      style="width:100%;margin-top:10px;font-size:14px">
@@ -2760,25 +2842,40 @@ const finalLabel=(!labelInput||wasAutoGenerated)
   ?defaultLabel
   :labelInput;
 
-  return {
-    metric,
-    value,
-    amount:value,
-    tag:metric==='tagNet'?tag:'',
-    label:finalLabel
-  };
-}).filter(Boolean);
+// 保存当前指标自己的单笔消费金额门槛
+const minExpenseRaw=String(
+  row.querySelector('.targetMinExpenseAmount')?.value||''
+).trim();
 
-if(!targets.length)throw Error('至少设置一个目标指标');
-const filterTag = String(form.get('filterTag')||'').trim();
-const excludeTag = String(form.get('excludeTag')||'').trim().slice(0,50);
-
-const minExpenseRaw=String(form.get('minExpenseAmount')||'').trim();
-const minExpenseAmount=minExpenseRaw===''?0:cents(minExpenseRaw);
+const minExpenseAmount=
+  minExpenseRaw===''?0:cents(minExpenseRaw);
 
 if(minExpenseAmount<0){
   throw Error('单笔消费金额门槛不能为负数');
 }
+
+return {
+  metric,
+  value,
+  amount:value,
+  tag:metric==='tagNet'?tag:'',
+  label:finalLabel,
+  minExpenseAmount
+};
+}).filter(Boolean);
+
+if(!targets.length)throw Error('至少设置一个目标指标');
+const filterTag = String(form.get('filterTag')||'').trim();
+
+const excludeTags=[...new Set(
+  String(form.get('excludeTag')||'')
+    .split(/[,，、;；\r\n]+/)
+    .map(tag=>tag.trim().slice(0,50))
+    .filter(Boolean)
+)].slice(0,20);
+
+const excludeTag=excludeTags.join(',');
+
 
 const targetRelation=form.get('targetRelation')==='OR'?'OR':'AND';
 
@@ -2791,8 +2888,7 @@ const isArchived = form.get('isArchived') === 'on';
    archived:isArchived,
 filterTag,
 excludeTag,
-minExpenseAmount,
-   targetRelation,
+targetRelation,
    startDate: isCycle?'':startDate, endDate: isCycle?'':endDate, 
    startDay, endDay, includeCategories:include, targets, 
    createdAt: old?.createdAt||new Date().toISOString()
