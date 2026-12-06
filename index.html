@@ -346,6 +346,8 @@ const cents=s=>{let v=Number(String(s??'').trim());if(!Number.isFinite(v)||Math.
 const initial=()=>({schema:4,accountGroups:[],accounts:[],transactions:[],customCategories:[],creditPools:[],groupOrder:{},categoryOrder:[],hiddenCategories:[],fxRates:{CNY:1},rewardRules:[],repaymentLogs:{},rewardHistory:[],annualFees:[],createdAt:new Date().toISOString()});
 const blankFilter=()=>({accounts:[],types:[],categories:[],tags:[],payees:[],q:'',month:'',amountOp:'any',amountValue:'',dateOp:'any',dateStart:'',dateEnd:'',advanced:false, jumpType:'', jumpLabel:''});
 let db=null, storage='idb', state=initial(), page='accounts', accountDetail='', editing='', editKind='', txType='expense', filter=blankFilter(), ledgerScope='', accountSearch='', reportDateStart=curMonth()+'-01', reportDateEnd=now(), csvContext=null, toastTimer=0, creditPeriodMode='billing', creditPeriodCount=3, isForceModal=false, ledgerBatchMode=false, selectedTxIds=[], accountsScrollPos=0, ledgerSortBy='date';
+// 年费看板当前选择的年度
+let annualFeeSelectedYear=new Date().getFullYear();
 function t(msg){const x=$('toast');x.textContent=msg;x.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove('on'),3500)}
 function openDB(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(Error('当前环境不支持IndexedDB'));const r=indexedDB.open('jianzhao-ledger-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>res(r.result)})}
 function idbGet(key){return new Promise((res,rej)=>{const r=db.transaction('kv','readonly').objectStore('kv').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -367,13 +369,116 @@ function v41MigratedGroups(obj,acc){
  for(const a of acc){const parent=groups.find(g=>g.id===a.groupId)||groups.find(g=>g.name===a.group);a.groupId=parent?.id||'';a.group=parent?.name||'';}
  return groups;
 }
+// 年费规则数据标准化
+function normalizeAnnualFeeRule(f){
+  if(!f || typeof f!=='object')return null;
+
+  const waiverType=[
+    'none','amount','count','points','noAnnualFee'
+  ].includes(f.waiverType)
+    ?f.waiverType
+    :'none';
+
+  const aggregation=f.aggregation==='monthly'
+    ?'monthly'
+    :'cumulative';
+
+  const benefitMode=f.benefitMode==='refund'
+    ?'refund'
+    :'waive';
+
+  const periods=Array.isArray(f.periods)
+    ?f.periods.slice(0,100).map(p=>{
+        if(!p || typeof p!=='object')return null;
+
+        const feeYear=Math.floor(Number(p.feeYear)||0);
+        const startDate=toDateToken(p.startDate);
+        const endDate=toDateToken(p.endDate);
+
+        if(
+          feeYear<2000 ||
+          feeYear>9999 ||
+          !startDate ||
+          !endDate ||
+          startDate>endDate
+        ){
+          return null;
+        }
+
+        return {
+          feeYear,
+          startDate,
+          endDate,
+
+          waiverType:[
+            'none','amount','count','points','noAnnualFee'
+          ].includes(p.waiverType)
+            ?p.waiverType
+            :waiverType,
+
+          waiverTarget:Math.max(
+            0,
+            Math.round(
+              Number(p.waiverTarget ?? f.waiverTarget)||0
+            )
+          ),
+
+          aggregation:p.aggregation==='monthly'
+            ?'monthly'
+            :'cumulative',
+
+          benefitMode:p.benefitMode==='refund'
+            ?'refund'
+            :'waive',
+
+          filterTag:String(
+            p.filterTag ?? f.filterTag ?? ''
+          ).slice(0,50)
+        };
+      }).filter(Boolean)
+    :[];
+
+  return {
+    id:String(f.id||uid()),
+    accountId:String(f.accountId||''),
+    name:String(f.name||'').slice(0,80),
+
+    amount:Math.max(0,Math.round(Number(f.amount)||0)),
+
+    feeMonth:Math.max(
+      1,Math.min(12,Math.floor(Number(f.feeMonth)||1))
+    ),
+
+    feeDay:Math.max(
+      1,Math.min(31,Math.floor(Number(f.feeDay)||1))
+    ),
+
+    waiverType,
+    waiverTarget:Math.max(0,Math.round(Number(f.waiverTarget)||0)),
+
+    aggregation,
+    benefitMode,
+
+    periods,
+
+    // 暂时保留旧字段，兼容历史数据
+    cutoffType:['same','prevMonthEnd'].includes(f.cutoffType)
+      ?f.cutoffType
+      :'same',
+
+    filterTag:String(f.filterTag||'').slice(0,50),
+    manualAmount:Number(f.manualAmount)||0,
+    lastPaidYear:Number(f.lastPaidYear)||0,
+    useManual:!!f.useManual
+  };
+}
 function validate(obj){
  if(!obj||!Array.isArray(obj.accounts)||!Array.isArray(obj.transactions))throw Error('文件格式不正确');
  if(obj.accounts.length>100000||obj.transactions.length>300000)throw Error('备份超出当前支持规模');
  const ids=new Set();const acc=obj.accounts.map(a=>{
   if(!a||typeof a.id!=='string'||typeof a.name!=='string'||!Number.isSafeInteger(a.opening))throw Error('账户数据损坏');
   if(ids.has(a.id))throw Error('账户ID重复');ids.add(a.id);
-  return {id:a.id,name:a.name.slice(0,160),kind:String(a.kind||'bank'),currency:String(a.currency||'CNY'),opening:a.opening,created:String(a.created||''),group:String(a.group||''),groupId:String(a.groupId||''),isAutoRepay:!!a.isAutoRepay,themeMode:a.themeMode==='custom'?'custom':'auto',themeColor:/^#[0-9a-fA-F]{6}$/.test(a.themeColor||'')?a.themeColor.toUpperCase():'',autoThemeColor:/^#[0-9a-fA-F]{6}$/.test(a.autoThemeColor||'')?a.autoThemeColor.toUpperCase():'',poolId:String(a.poolId||''),cardLimit:Number.isSafeInteger(a.cardLimit)?a.cardLimit:0,billDay:Math.max(1,Math.min(31,Number(a.billDay)||5)),payDay:Math.max(1,Math.min(31,Number(a.payDay)||25)),payDayType:a.payDayType==='offset'?'offset':'fixed',payDayOffset:Math.max(0,Number(a.payDayOffset)||20),sortOrder:Number(a.sortOrder)||0,hidden:!!a.hidden,includeInWealth:a.includeInWealth!==false,icon:validIcon(a.icon),iconImage:typeof a.iconImage==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(a.iconImage)&&a.iconImage.length<350000?a.iconImage:''};
+  return {id:a.id,name:a.name.slice(0,160),kind:String(a.kind||'bank'),currency:String(a.currency||'CNY'),opening:a.opening,created:String(a.created||''),group:String(a.group||''),groupId:String(a.groupId||''),isAutoRepay:!!a.isAutoRepay,themeMode:a.themeMode==='custom'?'custom':'auto',themeColor:/^#[0-9a-fA-F]{6}$/.test(a.themeColor||'')?a.themeColor.toUpperCase():'',autoThemeColor:/^#[0-9a-fA-F]{6}$/.test(a.autoThemeColor||'')?a.autoThemeColor.toUpperCase():'',poolId:String(a.poolId||''),cardLimit:Number.isSafeInteger(a.cardLimit)?a.cardLimit:0,billDay:Math.max(1,Math.min(31,Number(a.billDay)||5)),payDay:Math.max(1,Math.min(31,Number(a.payDay)||25)),payDayType:a.payDayType==='offset'?'offset':'fixed',payDayOffset:Math.max(0,Number(a.payDayOffset)||20),sortOrder:Number(a.sortOrder)||0,hidden:!!a.hidden,includeInWealth:a.includeInWealth!==false,archived:!!a.archived,archivedFromGroupId:String(a.archivedFromGroupId||''),archivedFromGroup:String(a.archivedFromGroup||''),icon:validIcon(a.icon),iconImage:typeof a.iconImage==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(a.iconImage)&&a.iconImage.length<350000?a.iconImage:''};
  });
  let pools=Array.isArray(obj.creditPools)?obj.creditPools:[];
  pools=pools.slice(0,10000).filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Number.isSafeInteger(p.limit)&&p.limit>=0).map(p=>({id:p.id,name:p.name.slice(0,160),currency:String(p.currency||'CNY'),limit:p.limit}));
@@ -447,7 +552,11 @@ const targetMinExpenseAmount=
 }).filter(Boolean),
     createdAt:String(r.createdAt||'')
   };
-}).filter(Boolean),repaymentLogs:typeof obj.repaymentLogs==='object'&&obj.repaymentLogs?Object.fromEntries(Object.entries(obj.repaymentLogs).filter(([k,v])=>typeof k==='string'&&v===true)):{},rewardHistory:Array.isArray(obj.rewardHistory)?obj.rewardHistory.slice(0,10000):[],annualFees:Array.isArray(obj.annualFees)?obj.annualFees.slice(0,1000).map(f=>({id:String(f.id||uid()),accountId:String(f.accountId||''),name:String(f.name||'').slice(0,80),amount:Number(f.amount)||0,feeMonth:Number(f.feeMonth)||1,feeDay:Number(f.feeDay)||1,cutoffType:['same','prevMonthEnd'].includes(f.cutoffType)?f.cutoffType:'same',waiverType:['none','amount','count','points','noAnnualFee'].includes(f.waiverType)?f.waiverType:'none',waiverTarget:Number(f.waiverTarget)||0,filterTag:String(f.filterTag||'').slice(0,50),manualAmount:Number(f.manualAmount)||0,lastPaidYear:Number(f.lastPaidYear)||0,useManual:!!f.useManual})):[],createdAt:obj.createdAt||new Date().toISOString()};
+}).filter(Boolean),repaymentLogs:typeof obj.repaymentLogs==='object'&&obj.repaymentLogs?Object.fromEntries(Object.entries(obj.repaymentLogs).filter(([k,v])=>typeof k==='string'&&v===true)):{},rewardHistory:Array.isArray(obj.rewardHistory)?obj.rewardHistory.slice(0,10000):[],annualFees:Array.isArray(obj.annualFees)
+  ?obj.annualFees.slice(0,1000)
+    .map(normalizeAnnualFeeRule)
+    .filter(Boolean)
+  :[],createdAt:obj.createdAt||new Date().toISOString()};
 }
 
 const account=id=>state.accounts.find(a=>a.id===id), aName=id=>account(id)?.name||'未知账户';
@@ -519,12 +628,57 @@ function wealthDetail(kind){
  modal(titles[kind]||'资产明细',html,`<button class="btn" data-act="closeModal">关闭</button><button class="btn soft" data-act="fxForm">设置汇率</button>`);
 }
 function groupNames(){return (state.accountGroups||[]).slice().sort((a,b)=>a.sortOrder-b.sortOrder).map(g=>g.name)}
+// 系统保留分组：归档账户统一归入「销卡销户」
+const ARCHIVED_ACCOUNT_GROUP_NAME='销卡销户';
+const ARCHIVED_ACCOUNT_GROUP_ID='sys_archived_accounts';
+
+function ensureArchivedAccountGroup(){
+
+  if(!Array.isArray(state.accountGroups)){
+    state.accountGroups=[];
+  }
+
+  let group=state.accountGroups.find(
+    g=>
+      g.id===ARCHIVED_ACCOUNT_GROUP_ID||
+      g.name===ARCHIVED_ACCOUNT_GROUP_NAME
+  );
+
+  if(!group){
+
+    const maxOrder=state.accountGroups.reduce(
+      (max,g)=>Math.max(max,Number(g.sortOrder)||0),
+      0
+    );
+
+    group={
+      id:ARCHIVED_ACCOUNT_GROUP_ID,
+      name:ARCHIVED_ACCOUNT_GROUP_NAME,
+      sortOrder:maxOrder+10,
+      created:new Date().toISOString()
+    };
+
+    state.accountGroups.push(group);
+
+  }else{
+    group.name=ARCHIVED_ACCOUNT_GROUP_NAME;
+  }
+
+  return group;
+}
+
+function isArchivedAccountGroup(group){
+  return !!group&&(
+    group.id===ARCHIVED_ACCOUNT_GROUP_ID||
+    group.name===ARCHIVED_ACCOUNT_GROUP_NAME
+  );
+}
 const printableGroup=g=>g||'未分组';
 function orderedGroupNames(currency,groups){const names=[...new Set(groups)];const all=groupNames();return names.sort((a,b)=>{const ai=all.indexOf(a),bi=all.indexOf(b);return ai>=0&&bi>=0?ai-bi:ai>=0?-1:bi>=0?1:!a?1:!b?-1:a.localeCompare(b,'zh-CN')})}
 function sortedAccounts(list){
   // 提取账户活动状态的辅助函数
   const getRewardStatus = (acc) => {
-    const activeRules = (state.rewardRules||[]).filter(r=>!r.archived&&r.accountId===acc.id&&(r.cycle==='monthly'||r.endDate>=now()));
+    const activeRules = acc.archived ? [] : (state.rewardRules||[]).filter(r=>!r.archived&&r.accountId===acc.id&&(r.cycle==='monthly'||r.endDate>=now()));
     if (!activeRules.length) return 1; // 1 = 无活动
         let allAchieved=true;
 
@@ -673,7 +827,7 @@ function accountRow(a){
   let b=balance(a.id),p=poolById(a.poolId);
   
   // 找出该账户所有生效中的规则
-  const activeRules = (state.rewardRules||[]).filter(r=>!r.archived&&r.accountId===a.id&&(r.cycle==='monthly'||r.endDate>=now()));
+  const activeRules = a.archived ? [] : (state.rewardRules||[]).filter(r=>!r.archived&&r.accountId===a.id&&(r.cycle==='monthly'||r.endDate>=now()));
   const hasReward = activeRules.length > 0;
   let isAchieved = false;
 if (hasReward) {
@@ -729,6 +883,17 @@ function renderAccounts(){
  return `${storage==='unavailable'?'<div class="notice">当前浏览器无法持久保存数据。请用正常浏览器或 HTTPS 安装 PWA 后再导入账本。</div>':''}${hero}${pools}${groupBar}<div id="accountsBody">${accountListsHtml()}</div><div class="pageFoot">请定期导出完整 JSON 备份，切勿将此浏览器作为唯一账本副本</div>`
 }
 function calculateRewardStats(rule,minExpenseAmount=0){
+  // 归档账户暂停消费奖励统计
+  if(account(rule.accountId)?.archived){
+    return {
+      totalNet:0,
+      netCount:0,
+      tagNet:{},
+      totalSpent:0,
+      totalRefunded:0,
+      cashback:0
+    };
+  }
   const catSet=new Set(rule.includeCategories||[]);
   const filterTag=String(rule.filterTag||'');
 
@@ -952,328 +1117,1213 @@ function rewardRuleAchieved(rule){
     :results.every(Boolean);
 }
 // 智能计算当前所处的年费周期
-function getFeePeriod(fee) {
-  const today = new Date(now()+'T12:00:00');
-  let targetYear = today.getFullYear();
-  let feeDateThisYear = new Date(targetYear, fee.feeMonth - 1, fee.feeDay);
-  
-  // 如果今年的年费日已经过了，目标年份加1
-  if (today > feeDateThisYear) targetYear++;
+// 获取指定年度的年费收取日期
+function annualFeeDate(fee,year){
+  const month=Math.max(
+    1,Math.min(12,Number(fee.feeMonth)||1)
+  );
 
-  let endYear = targetYear;
-  let endMonth = fee.feeMonth;
-  let endDay = fee.feeDay;
+  const day=Math.max(
+    1,Math.min(31,Number(fee.feeDay)||1)
+  );
 
-  if (fee.cutoffType === 'prevMonthEnd') {
-    endMonth = endMonth - 1;
-    if (endMonth === 0) { endMonth = 12; endYear--; }
-    endDay = new Date(endYear, endMonth, 0).getDate(); // 上月最后一天
+  return dayInMonth(year,month,day);
+}
+
+// 获取下一次年费收取日期
+function getNextAnnualFeeDate(fee){
+  const today=now();
+  const currentYear=Number(today.slice(0,4));
+
+  let date=annualFeeDate(fee,currentYear);
+
+  if(date<today){
+    date=annualFeeDate(fee,currentYear+1);
   }
 
-  const end = new Date(endYear, endMonth - 1, endDay);
-  const start = new Date(endYear, endMonth - 1, endDay);
-  start.setFullYear(start.getFullYear() - 1);
-  start.setDate(start.getDate() + 1);
+  return date;
+}
 
-  const pad = n => String(n).padStart(2, '0');
-  return { 
-    startStr: `${start.getFullYear()}-${pad(start.getMonth()+1)}-${pad(start.getDate())}`, 
-    endStr: `${end.getFullYear()}-${pad(end.getMonth()+1)}-${pad(end.getDate())}`,
-    feeDateStr: `${pad(fee.feeMonth)}-${pad(fee.feeDay)}`,
-    targetYear 
+// 计算距离下一次年费收取还有多少天
+function daysUntilFee(fee){
+  const target=getNextAnnualFeeDate(fee);
+
+  return Math.round(
+    (
+      new Date(target+'T12:00:00')-
+      new Date(now()+'T12:00:00')
+    )/86400000
+  );
+}
+
+// 获取某年度的考核记录
+function getAnnualFeePeriod(fee,year){
+  return (fee.periods||[]).find(
+    p=>Number(p.feeYear)===Number(year)
+  )||null;
+}
+
+// 将上一年度的日期平移到下一年度
+function shiftAnnualFeeDate(date,years=1){
+  const value=toDateToken(date);
+  if(!value)return '';
+
+  const [y,m,d]=value.split('-').map(Number);
+
+  return dayInMonth(y+years,m,d);
+}
+
+// 统计指定日期范围内的信用卡消费
+function calcAnnualFeeStats(fee,period,startDate,endDate){
+  const accountId=fee.accountId;
+
+  
+
+  // 建立原始消费索引
+  const expenses=state.transactions.filter(
+    x=>x.type==='expense'&&x.from===accountId
+  );
+
+  const expenseById=new Map(
+    expenses.map(x=>[x.id,x])
+  );
+
+  // 汇总每笔消费关联的退款金额
+  const linkedRefunds=new Map();
+
+  for(const refund of state.transactions){
+    if(
+      refund.type!=='refund'||
+      refund.from!==accountId||
+      !refund.refundOf
+    )continue;
+
+    const original=expenseById.get(refund.refundOf);
+
+    if(!original)continue;
+
+    linkedRefunds.set(
+      original.id,
+      (linkedRefunds.get(original.id)||0)+refund.amount
+    );
+  }
+
+  let totalAmount=0;
+  let totalCount=0;
+  let standaloneRefund=0;
+
+  // 统计有效消费
+  for(const x of expenses){
+    if(x.date<startDate||x.date>endDate)continue;
+    
+
+    const refund=Math.min(
+      x.amount,
+      linkedRefunds.get(x.id)||0
+    );
+
+    const net=Math.max(0,x.amount-refund);
+
+    totalAmount+=net;
+
+    // 部分退款仍计1笔，全部退款不计笔数
+    if(net>0)totalCount++;
+  }
+
+  // 处理未关联原消费的退款
+  for(const x of state.transactions){
+    if(
+      x.type!=='refund'||
+      x.from!==accountId||
+      x.refundOf
+    )continue;
+
+    if(x.date<startDate||x.date>endDate)continue;
+   
+
+    standaloneRefund+=x.amount;
+  }
+
+  return {
+    amount:Math.max(0,totalAmount-standaloneRefund),
+    count:totalCount
   };
 }
 
-function calcFeeProgress(fee) {
-  if (fee.useManual) return fee.manualAmount;
-  if (fee.waiverType === 'none' || fee.waiverType === 'points') return 0;
+// 根据金额或笔数取得当前统计值
+function annualFeeCurrent(stats,waiverType){
+  return waiverType==='count'
+    ?stats.count
+    :stats.amount;
+}
+
+// 格式化考核指标
+function annualFeeValueText(value,waiverType,currency){
+  return waiverType==='count'
+    ?`${value}笔`
+    :fmt(value,currency);
+}
+
+// 计算单个年度的年费考核结果
+function calcAnnualFeeAssessment(fee,period){
+
+  const config={
+    waiverType:period.waiverType||fee.waiverType,
+    waiverTarget:Number(
+      period.waiverTarget ?? fee.waiverTarget
+    )||0,
+    aggregation:period.aggregation||fee.aggregation||'cumulative'
+  };
+
+  const {
+    waiverType,
+    waiverTarget,
+    aggregation
+  }=config;
+
+  const today=now();
+  const startDate=period.startDate;
+  const endDate=period.endDate;
+
+  if(!startDate||!endDate){
+    return {
+      status:'未设置',
+      current:0,
+      target:waiverTarget,
+      percent:0,
+      months:[]
+    };
+  }
+  // 月度考核必须覆盖完整自然月
+  // 同时防止旧数据或恢复的备份中存在不完整月份
+  if(aggregation==='monthly'){
+
+    const [endYear,endMonth]=
+      endDate.slice(0,7).split('-').map(Number);
+
+    const validMonthlyRange=
+      startDate.slice(8,10)==='01'&&
+      endDate===dayInMonth(endYear,endMonth,31);
+
+    if(!validMonthlyRange){
+      return {
+        status:'日期需重新设置',
+        current:0,
+        target:0,
+        percent:0,
+        months:[]
+      };
+    }
+  }
+
+  if(
+    !['amount','count'].includes(waiverType)||
+    waiverTarget<=0
+  ){
+    return {
+      status:'未设置目标',
+      current:0,
+      target:waiverTarget,
+      percent:0,
+      months:[]
+    };
+  }
+
+  // =========================
+  // 周期累计达标
+  // =========================
+  if(aggregation!=='monthly'){
+
+    const statsEnd=today<endDate
+      ?today
+      :endDate;
+
+    const stats=today<startDate
+      ?{amount:0,count:0}
+      :calcAnnualFeeStats(
+          fee,
+          period,
+          startDate,
+          statsEnd
+        );
+
+    const current=annualFeeCurrent(
+      stats,
+      waiverType
+    );
+
+    const met=current>=waiverTarget;
+
+    let status='考核中';
+
+    if(today<startDate){
+      status='尚未开始';
+    }else if(met){
+      status='已达标';
+    }else if(today>endDate){
+      status='未达标';
+    }
+
+    return {
+      status,
+      current,
+      target:waiverTarget,
+      percent:Math.min(
+        100,
+        Math.round(current/waiverTarget*100)
+      ),
+      months:[]
+    };
+  }
+
+  // =========================
+  // 每月分别达标
+  // =========================
+
+  const months=[];
+
+  let year=Number(startDate.slice(0,4));
+  let month=Number(startDate.slice(5,7));
+
+  while(true){
+
+    const pad=n=>String(n).padStart(2,'0');
+
+    const monthStart=
+      `${year}-${pad(month)}-01`;
+
+    const monthEnd=dayInMonth(
+      year,
+      month,
+      31
+    );
+
+    if(monthStart>endDate)break;
+
+    const rangeStart=
+      startDate>monthStart
+        ?startDate
+        :monthStart;
+
+    const rangeEnd=
+      endDate<monthEnd
+        ?endDate
+        :monthEnd;
+
+    let stats={amount:0,count:0};
+
+    if(today>=rangeStart){
+
+      const actualEnd=today<rangeEnd
+        ?today
+        :rangeEnd;
+
+      stats=calcAnnualFeeStats(
+        fee,
+        period,
+        rangeStart,
+        actualEnd
+      );
+    }
+
+    const current=annualFeeCurrent(
+      stats,
+      waiverType
+    );
+
+    const met=current>=waiverTarget;
+
+    let status;
+
+    if(met){
+      status='已达标';
+    }else if(today<rangeStart){
+      status='待开始';
+    }else if(today>rangeEnd){
+      status='未达标';
+    }else{
+      status='考核中';
+    }
+
+    months.push({
+      year,
+      month,
+      label:`${year}年${month}月`,
+      startDate:rangeStart,
+      endDate:rangeEnd,
+      current,
+      target:waiverTarget,
+      status
+    });
+
+    month++;
+
+    if(month>12){
+      month=1;
+      year++;
+    }
+  }
+
+  // 任意一个已结束月份未达标，整个周期即未达标
+  const hasFailed=months.some(
+    x=>x.status==='未达标'
+  );
+
+  // 所有月份都已达标，整个周期才算已达标
+  const allMet=months.length>0&&months.every(
+    x=>x.status==='已达标'
+  );
+
+  let status='考核中';
+
+  if(today<startDate){
+    status='尚未开始';
+  }else if(hasFailed){
+    status='未达标';
+  }else if(allMet){
+    status='已达标';
+  }
+
+  const completed=months.filter(
+    x=>x.status==='已达标'
+  ).length;
+
+  return {
+    status,
+    current:completed,
+    target:months.length,
+    percent:months.length
+      ?Math.round(completed/months.length*100)
+      :0,
+    months
+  };
+}
   
-  const period = getFeePeriod(fee);
-  let totalAmount = 0, count = 0;
-
-  for (const tx of state.transactions) {
-    if (tx.from !== fee.accountId) continue;
-    if (tx.date < period.startStr || tx.date > period.endStr) continue;
-    if (fee.filterTag && (!tx.tags || !tx.tags.includes(fee.filterTag))) continue;
-    
-    if (tx.type === 'expense') { totalAmount += tx.amount; count++; }
-    else if (tx.type === 'refund') { totalAmount -= tx.amount; if (fee.waiverType === 'count') count = Math.max(0, count - 1); }
-  }
-  return fee.waiverType === 'amount' ? Math.max(0, totalAmount) : count;
-}
-
-function daysUntilFee(fee) {
-  const today = new Date(now()+'T12:00:00');
-  const period = getFeePeriod(fee);
-  let target = new Date(period.targetYear, fee.feeMonth - 1, fee.feeDay);
-  return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-}
+// 年费看板：按所选年度展示每张卡的年费与消费考核情况
 function viewAllAnnualFees(){
-  if(!state.annualFees || state.annualFees.length === 0){
-    modal('年费看板', '<div class="empty">暂未配置任何年费规则，请进入具体信用卡账户添加。</div>', '<button class="btn blue" data-act="closeModal">知道了</button>');
-    return;
+  const fees=(state.annualFees||[])
+    .filter(f=>{
+      const a=account(f.accountId);
+      return a&&!a.archived;
+    });
+
+  const currentYear=new Date().getFullYear();
+
+  // 年度选项：当年、下一年，以及已有考核记录的年度
+  const years=[...new Set([
+    currentYear,
+    currentYear+1,
+    ...fees.flatMap(f=>(f.periods||[]).map(p=>Number(p.feeYear)))
+  ].filter(y=>Number.isInteger(y)&&y>=2000&&y<=9999))]
+    .sort((a,b)=>b-a);
+
+  if(!years.includes(Number(annualFeeSelectedYear))){
+    annualFeeSelectedYear=currentYear;
   }
 
-  // 所有年费规则统一排序，不再按账户分组
-const fees = [...state.annualFees].sort((x,y) => {
-  const xNoFee = x.waiverType === 'noAnnualFee';
-  const yNoFee = y.waiverType === 'noAnnualFee';
+  const year=Number(annualFeeSelectedYear);
 
-  if(xNoFee && !yNoFee) return 1;
-  if(!xNoFee && yNoFee) return -1;
-  if(xNoFee && yNoFee) return 0;
+  // 按年费收取日期排序，无年费卡片排在最后
+  const sortedFees=fees.slice().sort((a,b)=>{
+    const aNoFee=a.waiverType==='noAnnualFee';
+    const bNoFee=b.waiverType==='noAnnualFee';
 
-  return daysUntilFee(x) - daysUntilFee(y);
-});
+    if(aNoFee!==bNoFee)return aNoFee?1:-1;
 
-// 生成列表
-let html = '';
-fees.forEach(f => {
-  const a = account(f.accountId);
-  if(!a) return;
+    const aDate=annualFeeDate(a,year);
+    const bDate=annualFeeDate(b,year);
 
-     html += `<div class="card" style="margin-top:12px;padding:14px;border-radius:16px;border:1px solid #e8ebf0;box-shadow:0 2px 10px rgba(21,43,81,0.03);">
-      <div style="font-weight:bold;font-size:13px;margin-bottom:0px;color:#1d2330">${E(a.name)}</div>`;
-      const isNoAnnualFee = f.waiverType === 'noAnnualFee';
-const progress = isNoAnnualFee ? 0 : calcFeeProgress(f);
-const days = isNoAnnualFee ? null : daysUntilFee(f);
-const period = isNoAnnualFee ? null : getFeePeriod(f);
-const canRecordProgress = ['amount','count'].includes(f.waiverType);
-const canMarkWaived = ['amount','count','points'].includes(f.waiverType);
-      
-      let progressHtml = '';
-      
-if (f.waiverType === 'amount') {
-  const target = f.waiverTarget || 1;
-  const achieved = progress >= target;
-  const pct = Math.min(100, Math.round(progress / target * 100));
-  const status = achieved
-    ? `<span style="font-size:11px;color:#168a55;font-weight:600;white-space:nowrap">已达成</span>`
-    : `<span style="font-size:11px;color:#d68a23;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums">还差${fmt(Math.max(0,target-progress), a.currency)}</span>`;
-
-  progressHtml = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
-      <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${fmt(progress, a.currency)}/${fmt(f.waiverTarget, a.currency)} ${f.useManual?'（手动）':''}</span>
-      ${status}
-    </div>
-    <div class="barTrack" style="height:6px;margin:6px 0 10px">
-      <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
-    </div>`;
-} else if (f.waiverType === 'count') {
-  const target = f.waiverTarget || 1;
-  const achieved = progress >= target;
-  const pct = Math.min(100, Math.round(progress / target * 100));
-  const status = achieved
-    ? `<span style="font-size:11px;color:#168a55;font-weight:600;white-space:nowrap">已达成</span>`
-    : `<span style="font-size:11px;color:#d68a23;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums">还差${Math.ceil(Math.max(0,target-progress))}笔</span>`;
-
-  progressHtml = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
-      <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${progress}/${f.waiverTarget}笔 ${f.useManual?'(手动)':''}</span>
-      ${status}
-    </div>
-    <div class="barTrack" style="height:6px;margin:6px 0 10px">
-      <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
-    </div>`;
-} else if (f.waiverType === 'noAnnualFee') {
-  progressHtml = `<div class="subtle" style="margin:4px 0;font-size:13px;font-weight:600;color:#1681ed">无年费</div>`;
-} else if (f.waiverType === 'none') {
-  progressHtml = `<div style="margin:4px 0;font-size:13px;font-weight:600;color:#d97706">刚性年费</div>`;
-} else if (f.waiverType === 'points') {
-  progressHtml = `<div class="subtle" style="margin:4px 0;font-size:11px">积分兑换免年费</div>`;
-} else {
-  progressHtml = '';
-}
-
-
-      html += `<div style="border-bottom:1px dashed #eef0f4;padding:4px 0 8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>${f.name ? `<b style="font-size:13px">${E(f.name)}</b>` : ''}</div>
-          ${!isNoAnnualFee ? `<span style="font-size:11px;color:${days <= 30 ? '#d94b4b' : '#788492'};font-weight:${days<=30?'bold':'normal'}">
-  ${days >= 0 ? '还有'+days+'天' : '已过期'}
-</span>` : ''}
-        </div>
-        ${!isNoAnnualFee ? `<div style="font-size:11px;color:#a0a9b7;margin:6px 0;line-height:1.5">结算区间：${period.startStr.slice(5)} ~ ${period.endStr.slice(5)}</div>` : ''}
-        ${progressHtml}
-        ${canRecordProgress || canMarkWaived ? `
-<div style="display:grid;grid-template-columns:repeat(${Number(canRecordProgress)+Number(canMarkWaived)}, 1fr);gap:6px;margin-top:10px;">
-  ${canRecordProgress ? `<button class="btn tiny soft" style="padding:6px 0;font-size:12px" data-act="updateFeeProgress" data-id="${E(f.id)}">录入进度</button>` : ''}
-  ${canMarkWaived ? `<button class="btn tiny soft" style="padding:6px 0;font-size:12px" data-act="payAnnualFee" data-id="${E(f.id)}">标记已免</button>` : ''}
-</div>` : ''}
-            </div></div>`;
+    return aDate.localeCompare(bDate)||
+      String(a.name||'').localeCompare(String(b.name||''),'zh-CN');
   });
 
-  modal('年费看板', `<div class="notice blueTint">按距离年费日由近到远排序，红色代表30天内到期。</div>${html}`, `<button class="btn" data-act="closeModal">关闭</button>`);
-}
-function annualFeeForm(id='', accountId=''){
-  const f = (state.annualFees||[]).find(x=>x.id===id);
-  const accId = f ? f.accountId : accountId;
-  editing = id; editKind = 'annualFee';
-  
-  modal(f?'编辑年费规则':'添加年费卡片', `<form id="annualFeeForm">
-    <label class="inputLabel">卡片名称（如 主卡、副卡A）</label>
-    <input class="field" name="name"  maxlength="80" value="${E(f?.name||'')}" placeholder="例如：主卡">
-    
-    <div class="flexFields">
-      <div><label class="inputLabel">年费金额</label><input class="field" name="amount" type="number" step="0.01" required value="${f?(f.amount/100).toFixed(2):'0'}"></div>
-      <div><label class="inputLabel">免年费政策</label>
-        <select class="field" name="waiverType" id="feeWaiverType" 
-onchange="const isNone = this.value==='none' || this.value==='points' || this.value==='noAnnualFee'; document.getElementById('feeTargetWrap')?.classList.toggle('hide', isNone); document.getElementById('feeScheduleWrap')?.classList.toggle('hide', isNone); document.getElementById('feeCutoffWrap')?.classList.toggle('hide', isNone);">
+  const yearOptions=years.map(y=>`
+    <option value="${y}" ${y===year?'selected':''}>${y}年</option>
+  `).join('');
 
-<option value="none" ${f?.waiverType==='none'?'selected':''}>刚性年费</option>
-<option value="noAnnualFee" ${f?.waiverType==='noAnnualFee'?'selected':''}>无年费</option>
-          <option value="amount" ${f?.waiverType==='amount'?'selected':''}>金额刷免</option>
-          <option value="count" ${f?.waiverType==='count'?'selected':''}>笔数刷免</option>
-          <option value="points" ${f?.waiverType==='points'?'selected':''}>积分兑换</option>
+  // 调用已有的年费卡片生成函数
+  const cards=sortedFees
+    .map(f=>annualFeeCardHtml(f,year))
+    .join('');
+
+  modal(
+    '年费看板',
+    `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <label for="annualFeeYearSelect" style="font-size:13px;font-weight:650;white-space:nowrap">
+          查看年度
+        </label>
+
+        <select
+          class="field"
+          id="annualFeeYearSelect"
+          style="max-width:150px;padding:9px 12px"
+        >
+          ${yearOptions}
         </select>
       </div>
+
+      <div class="notice blueTint">
+        年费收取日期用于提前提醒；消费考核日期按年度单独设置，两者互不影响。
+      </div>
+
+      ${cards||'<div class="empty">尚未配置年费规则，请进入信用卡账户添加。</div>'}
+    `,
+    '<button class="btn" data-act="closeModal">关闭</button>'
+  );
+}
+
+// 年费规则设置
+function annualFeeForm(id='',accountId=''){
+
+  const f=(state.annualFees||[]).find(
+    x=>x.id===id
+  );
+
+  const accId=f?f.accountId:accountId;
+
+  const waiverType=f?.waiverType||'none';
+
+  const aggregation=f?.aggregation==='monthly'
+    ?'monthly'
+    :'cumulative';
+
+  const benefitMode=f?.benefitMode==='refund'
+    ?'refund'
+    :'waive';
+
+  const isNoFee=waiverType==='noAnnualFee';
+
+  const hasCondition=[
+    'amount','count'
+  ].includes(waiverType);
+
+  editing=id;
+  editKind='annualFee';
+
+  modal(
+    f?'编辑年费规则':'添加年费卡片',
+    `
+    <form id="annualFeeForm">
+
+      <label class="inputLabel">卡片名称</label>
+      <input
+        class="field"
+        name="name"
+        maxlength="80"
+        required
+        value="${E(f?.name||'')}"
+        placeholder="例如：主卡"
+      >
+
+      <div class="flexFields">
+
+        <div>
+          <label class="inputLabel">年费金额（元）</label>
+          <input
+            class="field"
+            name="amount"
+            type="number"
+            min="0"
+            step="0.01"
+            value="${((Number(f?.amount)||0)/100).toFixed(2)}"
+          >
+        </div>
+
+        <div>
+          <label class="inputLabel">年费政策</label>
+          <select
+            class="field"
+            name="waiverType"
+            id="feeWaiverType"
+            onchange="
+              const v=this.value;
+              const noFee=v==='noAnnualFee';
+              const condition=['amount','count'].includes(v);
+
+              document.getElementById('feeScheduleWrap')
+                ?.classList.toggle('hide',noFee);
+
+              document.getElementById('feeConditionWrap')
+                ?.classList.toggle('hide',!condition);
+            "
+          >
+            <option value="none"
+              ${waiverType==='none'?'selected':''}>
+              刚性年费
+            </option>
+
+            <option value="noAnnualFee"
+              ${waiverType==='noAnnualFee'?'selected':''}>
+              无年费
+            </option>
+
+            <option value="points"
+              ${waiverType==='points'?'selected':''}>
+              积分兑换
+            </option>
+
+            <option value="amount"
+              ${waiverType==='amount'?'selected':''}>
+              消费金额达标
+            </option>
+
+            <option value="count"
+              ${waiverType==='count'?'selected':''}>
+              消费笔数达标
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+      <div
+        id="feeScheduleWrap"
+        class="${isNoFee?'hide':''}"
+      >
+
+        <div class="flexFields">
+
+          <div>
+            <label class="inputLabel">每年收取月份</label>
+            <input
+              class="field"
+              name="feeMonth"
+              type="number"
+              min="1"
+              max="12"
+              value="${f?.feeMonth||1}"
+            >
+          </div>
+
+          <div>
+            <label class="inputLabel">收取日期</label>
+            <input
+              class="field"
+              name="feeDay"
+              type="number"
+              min="1"
+              max="31"
+              value="${f?.feeDay||1}"
+            >
+          </div>
+
+        </div>
+
+      </div>
+
+      <div
+        id="feeConditionWrap"
+        class="${hasCondition?'':'hide'}"
+        style="
+          border-top:1px dashed #eee;
+          margin-top:14px;
+          padding-top:14px;
+        "
+      >
+
+        <label class="inputLabel">
+          消费达标目标
+          ${waiverType==='count'?'（笔）':'（元）'}
+        </label>
+
+        <input
+          class="field"
+          name="waiverTarget"
+          type="number"
+          min="1"
+          step="${waiverType==='count'?'1':'0.01'}"
+          value="${
+            f?.waiverTarget
+              ?(waiverType==='amount'
+                ?(f.waiverTarget/100).toFixed(2)
+                :f.waiverTarget)
+              :''
+          }"
+          placeholder="请输入达标目标"
+        >
+
+        <label class="inputLabel">考核方式</label>
+
+        <select class="field" name="aggregation">
+
+          <option value="cumulative"
+            ${aggregation==='cumulative'?'selected':''}>
+            考核期累计达标
+          </option>
+
+          <option value="monthly"
+            ${aggregation==='monthly'?'selected':''}>
+            每月分别达标
+          </option>
+
+        </select>
+
+        <label class="inputLabel">达标优惠方式</label>
+
+        <select class="field" name="benefitMode">
+
+          <option value="waive"
+            ${benefitMode==='waive'?'selected':''}>
+            达标免除年费
+          </option>
+
+          <option value="refund"
+            ${benefitMode==='refund'?'selected':''}>
+            先收取，达标后返还
+          </option>
+
+        </select>
+
+        <p class="smallHint">
+          每年度的考核起止日期将在年度记录中单独设置。
+          每月分别达标时，按自然月统计。
+        </p>
+
+      </div>
+
+    </form>
+    `,
+    `
+      <button class="btn" data-act="closeModal">
+        取消
+      </button>
+
+      <button
+        class="btn blue"
+        data-act="saveAnnualFee"
+        data-id="${E(accId)}"
+      >
+        保存
+      </button>
+    `
+  );
+}
+// 设置某年度的年费考核日期
+function annualFeePeriodForm(feeId,feeYear){
+
+  const fee=state.annualFees.find(
+    x=>x.id===feeId
+  );
+
+  if(!fee)return;
+
+  const old=getAnnualFeePeriod(fee,feeYear);
+
+  // 自动参考上一年度的日期
+  const previous=getAnnualFeePeriod(
+    fee,
+    feeYear-1
+  );
+
+  const startDate=old?.startDate||
+    shiftAnnualFeeDate(previous?.startDate,1);
+
+  const endDate=old?.endDate||
+    shiftAnnualFeeDate(previous?.endDate,1);
+
+  const aggregation=old?.aggregation||
+    fee.aggregation||
+    'cumulative';
+
+  modal(
+    `${fee.name} · ${feeYear}年度考核`,
+    `
+    <div class="notice blueTint">
+      请按银行实际规定填写本年度消费考核起止日期。
+      ${previous?'系统已参考上一年度日期自动填写，可按实际情况修改。':'首次设置，请填写完整日期。'}
     </div>
+
+    <form id="annualFeePeriodForm">
+
+      <label class="inputLabel">考核开始日期</label>
+
+      <input
+        class="field"
+        type="date"
+        name="startDate"
+        required
+        value="${E(startDate)}"
+      >
+
+      <label class="inputLabel">考核截止日期</label>
+
+      <input
+        class="field"
+        type="date"
+        name="endDate"
+        required
+        value="${E(endDate)}"
+      >
+
+      ${
+        aggregation==='monthly'
+          ?`
+          <div class="notice" style="margin-top:12px">
+            当前规则为每月分别达标。
+            考核开始日期应为月初，考核截止日期应为月末。
+            系统按完整自然月统计。
+          </div>
+          `
+          :''
+      }
+
+    </form>
+    `,
+    `
+      <button class="btn" data-act="closeModal">
+        取消
+      </button>
+
+      <button
+        class="btn blue"
+        data-act="saveAnnualFeePeriod"
+        data-id="${E(feeId+'|'+feeYear)}"
+      >
+        保存日期
+      </button>
+    `
+  );
+}
+// 统一生成年费卡片
+function annualFeeCardHtml(fee,year){
+
+  const a=account(fee.accountId);
+
+  if(!a)return '';
+
+    // 优先采用所选年度已保存的考核条件快照
+  const period=getAnnualFeePeriod(fee,year);
+  const waiverType=period?.waiverType||fee.waiverType;
+
+  const feeText=waiverType==='noAnnualFee'
+    ?'无年费'
+    :`每年${fee.feeMonth}月${fee.feeDay}日收取`;
+
+  let content='';
+
+  // 无年费
+  if(waiverType==='noAnnualFee'){
+
+    content=`
+      <div style="margin-top:8px;color:#168a55;font-weight:650">
+        无年费
+      </div>
+    `;
+
+  // 刚性年费
+    }else if(waiverType==='none'){
+
+    content=`
+      <div style="margin-top:8px;color:#d97706;font-weight:650">
+        刚性年费
+      </div>
+    `;
+
+  // 积分兑换
+    }else if(waiverType==='points'){
+
+    content=`
+      <div style="margin-top:8px;color:#64748b">
+        积分兑换年费
+      </div>
+    `;
+
+  // 消费达标
+  }else{
+
     
-    <div id="feeScheduleWrap" class="${f?.waiverType==='noAnnualFee'?'hide':''}">
-  <div class="flexFields">
-    <div><label class="inputLabel">收取月份</label><input class="field" name="feeMonth" type="number" min="1" max="12" required value="${f?.feeMonth||1}"></div>
-    <div><label class="inputLabel">收取日期</label><input class="field" name="feeDay" type="number" min="1" max="31" required value="${f?.feeDay||1}"></div>
-  </div>
-</div>
 
-    <div id="feeCutoffWrap" class="${f?.waiverType==='noAnnualFee'?'hide':''}">
-  <label class="inputLabel">统计截止日（用于算刷免）</label>
-  <select class="field" name="cutoffType">
-    <option value="same" ${f?.cutoffType!=='prevMonthEnd'?'selected':''}>与年费收取日同日</option>
-    <option value="prevMonthEnd" ${f?.cutoffType==='prevMonthEnd'?'selected':''}>年费收取当月的前一个月末</option>
-  </select>
-</div>
+    if(!period){
 
-    <div id="feeTargetWrap" class="${(!f||f.waiverType==='none'||f.waiverType==='points'||f.waiverType==='noAnnualFee')?'hide':''}" style="border-top:1px dashed #eee; margin-top:14px; padding-top:14px;">
-      <label class="inputLabel">刷免目标（金额填元，笔数填笔）</label>
-      <input class="field" name="waiverTarget" type="number" step="0.01" value="${f&&f.waiverTarget?(f.waiverType==='amount'?(f.waiverTarget/100).toFixed(2):f.waiverTarget):''}">
-      
-      <label class="inlineCheck" style="margin-top:10px"><input type="checkbox" name="useManual" ${f?.useManual?'checked':''}> 手动录入进度</label>
-      
-      <label class="inputLabel">专属标签过滤（选填）</label>
-      <input class="field" name="filterTag" maxlength="50" value="${E(f?.filterTag||'')}" placeholder="例如：副卡A">
+      content=`
+        <div class="notice blueTint" style="margin-top:10px">
+          尚未设置本年度消费考核日期。
+        </div>
+      `;
+
+    }else{
+
+      const config={
+        ...fee,
+        ...period
+      };
+
+      const result=calcAnnualFeeAssessment(
+        fee,
+        config
+      );
+
+      const isCount=config.waiverType==='count';
+
+      const currentText=annualFeeValueText(
+        result.current,
+        config.waiverType,
+        a.currency
+      );
+
+      const targetText=annualFeeValueText(
+        result.target,
+        config.waiverType,
+        a.currency
+      );
+
+      const statusColor=
+        result.status==='已达标'
+          ?'#168a55'
+          :result.status==='未达标'
+            ?'#d94b4b'
+            :'#d68a23';
+
+            const progressText=
+        result.status==='日期需重新设置'
+          ?'请重新设置完整自然月的考核日期'
+          :config.aggregation==='monthly'
+            ?`已达标 ${result.current}/${result.target} 个月`
+            :`${currentText} / ${targetText}`;
+
+      const monthHtml=config.aggregation==='monthly'
+        ?`
+          <div style="margin-top:10px">
+            ${
+              result.months.map(m=>`
+                <div class="kvline">
+                  <span>${E(m.label)}</span>
+
+                  <span style="text-align:right">
+                    ${annualFeeValueText(
+                      m.current,
+                      config.waiverType,
+                      a.currency
+                    )}
+                    /
+                    ${annualFeeValueText(
+                      m.target,
+                      config.waiverType,
+                      a.currency
+                    )}
+
+                    <b style="
+                      margin-left:5px;
+                      color:${
+                        m.status==='已达标'
+                          ?'#168a55'
+                          :m.status==='未达标'
+                            ?'#d94b4b'
+                            :'#8794a7'
+                      }
+                    ">
+                      ${E(m.status)}
+                    </b>
+                  </span>
+                </div>
+              `).join('')
+            }
+          </div>
+        `
+        :'';
+
+      content=`
+        <div style="font-size:11px;color:#8994a3;margin-top:7px">
+          考核期间：${E(period.startDate)} 至 ${E(period.endDate)}
+        </div>
+
+        <div style="margin-top:10px">
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            gap:8px;
+            align-items:center;
+          ">
+            <span style="font-size:12px;color:#697789">
+              ${
+                config.aggregation==='monthly'
+                  ?'月度考核进度'
+                  :'消费考核进度'
+              }
+            </span>
+
+            <b style="font-size:12px;color:${statusColor}">
+              ${E(result.status)}
+            </b>
+          </div>
+
+          <div style="font-size:13px;font-weight:650;margin-top:6px">
+            ${E(progressText)}
+          </div>
+
+          <div class="barTrack" style="height:6px;margin-top:8px">
+            <div
+              class="barFill"
+              style="
+                width:${result.percent}%;
+                background:${statusColor};
+              "
+            ></div>
+          </div>
+        </div>
+
+        ${monthHtml}
+
+        <div class="smallHint" style="margin-top:10px">
+          优惠方式：${
+            config.benefitMode==='refund'
+              ?'先收取，达标后返还'
+              :'达标免除年费'
+          }
+        </div>
+      `;
+    }
+  }
+
+
+  return `
+    <div style="
+      background:white;
+      border:1px solid #e8ebf0;
+      border-radius:15px;
+      padding:13px;
+      margin-top:10px;
+    ">
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        gap:8px;
+        align-items:center;
+      ">
+        <b style="font-size:13px">${E(a.name)} · ${E(fee.name)}</b>
+
+        <span style="font-size:11px;color:#8994a3">
+          ${E(feeText)}
+        </span>
+      </div>
+
+      ${
+        waiverType!=='noAnnualFee'
+          ?`
+            <div style="font-size:13px;margin-top:8px">
+              年费金额：
+              <b>${fmt(fee.amount,a.currency)}</b>
+            </div>
+          `
+          :''
+      }
+
+      ${content}
+
+      ${
+        ['amount','count'].includes(waiverType)
+          ?`
+            <button
+              class="btn tiny soft"
+              style="margin-top:10px"
+              data-act="editAnnualFeePeriod"
+              data-id="${E(fee.id+'|'+year)}"
+            >
+              ${getAnnualFeePeriod(fee,year)
+                ?'修改考核日期'
+                :'设置考核日期'}
+            </button>
+          `
+          :''
+      }
+
+      <div class="settingsActions" style="margin-top:10px">
+        <button
+          class="btn tiny"
+          data-act="editAnnualFee"
+          data-id="${E(fee.id)}"
+        >
+          编辑规则
+        </button>
+
+        <button
+          class="btn tiny warn"
+          data-act="deleteAnnualFee"
+          data-id="${E(fee.id)}"
+        >
+          删除
+        </button>
+      </div>
+
     </div>
-  </form>`, `<button class="btn" data-act="closeModal">取消</button><button class="btn blue" data-act="saveAnnualFee" data-id="${E(accId)}">保存</button>`);
+  `;
 }
 
 function checkAnnualFeeReminders(){
-  const todayStr = now();
-  // 获取今天已经点过“我知道了”的规则 ID 列表
-  const ackList = JSON.parse(localStorage.getItem('jz_fee_ack_list') || '[]');
-  
-  const remindList = (state.annualFees||[]).filter(f=>{
-    const period = getFeePeriod(f);
-    if (f.lastPaidYear === period.targetYear) return false; // 已经标记交过或免过的跳过
-    if (ackList.includes(f.id + '_' + todayStr)) return false; // 今天已经提示过的跳过
-    
-    const days = daysUntilFee(f);
-    return days >= 0 && days <= 15;
+  const todayStr=now();
+
+  // 读取今天已经确认知晓的年费提醒
+  let ackList=[];
+
+  try{
+    const saved=JSON.parse(
+      localStorage.getItem('jz_fee_ack_list')||'[]'
+    );
+
+    if(Array.isArray(saved)){
+      ackList=saved;
+    }
+  }catch(e){
+    ackList=[];
+  }
+
+  // 只提醒未来15天内即将收取年费的卡片
+  const remindList=(state.annualFees||[]).filter(f=>{
+    if(f.waiverType==='noAnnualFee')return false;
+
+    const a=account(f.accountId);
+if(!a||a.archived)return false;
+
+    if(ackList.includes(f.id+'_'+todayStr)){
+      return false;
+    }
+
+    const days=daysUntilFee(f);
+
+    return days>=0&&days<=15;
   });
 
-  if (remindList.length > 0) {
-    const rows = remindList.map(f=>{
-      const a = account(f.accountId);
-      const progress = calcFeeProgress(f);
-      let progressText = '';
-      if (f.waiverType === 'amount') progressText = `已刷${fmt(progress,a.currency)}/${fmt(f.waiverTarget,a.currency)}`;
-else if (f.waiverType === 'count') progressText = `已刷${progress}笔/${f.waiverTarget}笔`;
-else if (f.waiverType === 'none') progressText = '刚性年费';
-else if (f.waiverType === 'noAnnualFee') progressText = '无年费';
-else if (f.waiverType === 'points') progressText = '积分兑换免年费';
-      
-      return `<div style="border-bottom:1px solid #eef0f4;padding:10px 14px">
-        <div style="font-weight:bold">${E(a.name)} - ${E(f.name)}</div>
-        <div class="smallHint">${f.feeMonth}月${f.feeDay}日即将收取 ${fmt(f.amount,a.currency)}</div>
-        <div class="smallHint" style="color:#d94b4b">${progressText}</div>
-      </div>`;
-    }).join('');
-    
-    const ackIds = remindList.map(f=>f.id).join(',');
-    modal('年费缴纳提醒', `<div class="notice blueTint">以下信用卡即将收取年费，请注意查看是否已满足免年费条件：</div><div class="v41BatchList" style="margin-top: 13px; margin-bottom: 0;">${rows}</div>`, `<button class="btn blue" data-act="ackAnnualFee" data-id="${ackIds}">我知道了</button>`);
-  }
+  if(!remindList.length)return;
+
+  const rows=remindList.map(f=>{
+    const a=account(f.accountId);
+    const feeDate=getNextAnnualFeeDate(f);
+    const days=daysUntilFee(f);
+
+    return `
+      <div style="
+        border-bottom:1px solid #eef0f4;
+        padding:12px 14px;
+      ">
+        <div style="font-weight:650;font-size:13px">
+          ${E(a.name)} · ${E(f.name)}
+        </div>
+
+        <div class="smallHint" style="margin-top:6px">
+          收取日期：${E(feeDate)}
+        </div>
+
+        <div class="smallHint" style="margin-top:4px">
+          年费金额：${fmt(f.amount,a.currency)}
+        </div>
+
+        <div style="
+          margin-top:5px;
+          font-size:12px;
+          color:#d94b4b;
+          font-weight:650;
+        ">
+          ${days===0?'今天收取':'还有'+days+'天收取'}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const ackIds=remindList.map(f=>f.id).join(',');
+
+  modal(
+    '年费收取提醒',
+    `
+      <div class="notice blueTint">
+        以下信用卡即将在15天内收取年费，请留意银行扣费。
+      </div>
+
+      <div class="v41BatchList" style="
+        margin-top:13px;
+        margin-bottom:0;
+      ">
+        ${rows}
+      </div>
+    `,
+    `
+      <button
+        class="btn blue"
+        data-act="ackAnnualFee"
+        data-id="${E(ackIds)}"
+      >
+        我知道了
+      </button>
+    `
+  );
 }
+
 function rewardRulesFor(accountId){return (state.rewardRules||[]).filter(r=>r.accountId===accountId)}
 function renderAccountDetail(){const a=account(accountDetail);if(!a){accountDetail='';return renderAccounts()}const b=balance(a.id),monthly=state.transactions.filter(x=>x.date.startsWith(curMonth()));const inc=monthly.reduce((s,x)=>s+(x.type==='income'&&x.from===a.id?x.amount:0),0),out=monthly.reduce((s,x)=>s+(x.type==='expense'&&x.from===a.id?x.amount:0),0);const txs=state.transactions.filter(x=>x.from===a.id||x.to===a.id).sort(sortTx).slice(0,400);const p=poolById(a.poolId);
-const fees = (state.annualFees||[]).filter(f=>f.accountId===a.id);
-const feeBlock = fees.map(f => {
-  const progress = calcFeeProgress(f);
-console.log('账户详情页年费类型：', f.name, f.waiverType, f);
-  const days = daysUntilFee(f);
-  const period = getFeePeriod(f);
-const canRecordProgress = ['amount','count'].includes(f.waiverType);
-const canMarkWaived = ['amount','count','points'].includes(f.waiverType);
-  
-  let progressHtml = '';
-  if (f.waiverType === 'amount') {
-  const target = f.waiverTarget || 1;
-  const achieved = progress >= target;
-  const pct = Math.min(100, Math.round(progress / target * 100));
-  const status = achieved
-    ? `<span style="font-size:11px;color:#168a55;font-weight:600;white-space:nowrap">已达成</span>`
-    : `<span style="font-size:11px;color:#d68a23;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums">还差${fmt(Math.max(0,target-progress), a.currency)}</span>`;
 
-  progressHtml = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
-      <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${fmt(progress, a.currency)}/${fmt(f.waiverTarget, a.currency)} ${f.useManual?'(手动)':''}</span>
-      ${status}
-    </div>
-    <div class="barTrack" style="height:6px;margin:6px 0">
-      <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
-    </div>`;
-} else if (f.waiverType === 'count') {
-  const target = f.waiverTarget || 1;
-  const achieved = progress >= target;
-  const pct = Math.min(100, Math.round(progress / target * 100));
-  const status = achieved
-    ? `<span style="font-size:11px;color:#168a55;font-weight:600;white-space:nowrap">已达成</span>`
-    : `<span style="font-size:11px;color:#d68a23;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums">还差${Math.ceil(Math.max(0,target-progress))}笔</span>`;
+const fees=(state.annualFees||[])
+  .filter(f=>f.accountId===a.id);
 
-  progressHtml = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
-      <span class="subtle" style="font-size:11px;font-variant-numeric:tabular-nums">已刷${progress}/${f.waiverTarget}笔 ${f.useManual?'(手动)':''}</span>
-      ${status}
-    </div>
-    <div class="barTrack" style="height:6px;margin:6px 0">
-      <div class="barFill" style="width:${pct}%;background:${achieved?'#16a36a':''}"></div>
-    </div>`;
-  } else if (f.waiverType === 'none') {
-  progressHtml = `<div style="margin:4px 0;font-size:13px;font-weight:600;color:#d97706">刚性年费</div>`;
-} else if (f.waiverType === 'noAnnualFee') {
-  progressHtml = `<div class="subtle" style="margin:4px 0;font-size:13px;font-weight:600;color:#1681ed">无年费</div>`;
-} else if (f.waiverType === 'points') {
-  progressHtml = `<div class="subtle" style="margin:4px 0;font-size:11px">积分兑换免年费</div>`;
-} else {
-  progressHtml = '';
-}
+// 账户详情页默认展示当前年度的年费考核
+const feeYear=new Date().getFullYear();
 
-  return `<div style="border-bottom:1px dashed #eef0f4;padding:8px 0;">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <b style="font-size:13px">${E(f.name)}</b>
-      <span style="font-size:11px;color:#788492;font-variant-numeric:tabular-nums">${f.waiverType === 'noAnnualFee' ? '' : (days >= 0 ? '还有'+days+'天' : '已过期')}</span>
-    </div>
-    ${f.waiverType !== 'noAnnualFee' ? `<div style="font-size:11px;color:#a0a9b7;margin:6px 0;line-height:1.5">结算区间：${period.startStr.slice(5)} ~ ${period.endStr.slice(5)}</div>` : ''}
-    ${progressHtml}
-        <div style="display:grid;grid-template-columns:repeat(${2 + Number(canRecordProgress) + Number(canMarkWaived)}, 1fr);gap:6px;margin-top:10px;">
-  <button class="btn tiny" style="padding:6px 0;font-size:12px" data-act="editAnnualFee" data-id="${E(f.id)}">编辑</button>
-  ${canRecordProgress ? `<button class="btn tiny" style="padding:6px 0;font-size:12px" data-act="updateFeeProgress" data-id="${E(f.id)}">录入进度</button>` : ''}
-  ${canMarkWaived ? `<button class="btn tiny" style="padding:6px 0;font-size:12px" data-act="payAnnualFee" data-id="${E(f.id)}">标记已免</button>` : ''}
-  <button class="btn tiny warn" style="padding:6px 0;font-size:12px" data-act="deleteAnnualFee" data-id="${E(f.id)}">删除</button>
-</div>
-  </div>`;
-}).join('');
+// 统一使用新的年度年费卡片
+const feeBlock=fees
+  .map(f=>annualFeeCardHtml(f,feeYear))
+  .join('');
 
-const feeCard = `<details class="card" style="margin-top:14px; padding:0; border-radius:21px; overflow:hidden; border:1px solid #e8ebf0; box-shadow:0 2px 12px #152b5107;">
-  <summary style="padding:14px 18px; background:#fff; display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:bold; color:#263344; font-size:15px; outline:none; list-style-type: none !important;">
-    <span>年费追踪</span>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <button type="button" class="btn tiny soft" data-act="newAnnualFee" data-id="${E(a.id)}" onclick="event.preventDefault()" style="padding:4px 8px;font-size:12px">添加</button>
-      <span style="font-size:10px; color:#a0a9b7;">▼</span>
+// 年费追踪区域
+const feeCard=`
+  <details class="card" style="
+    margin-top:14px;
+    padding:0;
+    border-radius:21px;
+    overflow:hidden;
+    border:1px solid #e8ebf0;
+    box-shadow:0 2px 12px #152b5107;
+  ">
+    <summary style="
+      padding:14px 18px;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      cursor:pointer;
+      font-weight:bold;
+      color:#263344;
+      font-size:15px;
+      outline:none;
+      list-style-type:none !important;
+    ">
+      <span>年费追踪</span>
+
+      <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+      ">
+        <button
+          type="button"
+          class="btn tiny soft"
+          data-act="newAnnualFee"
+          data-id="${E(a.id)}"
+          onclick="event.preventDefault()"
+          style="padding:4px 8px;font-size:12px"
+        >
+          添加
+        </button>
+
+        <span style="
+          font-size:10px;
+          color:#a0a9b7;
+        ">▼</span>
+      </div>
+    </summary>
+
+    <div style="
+      padding:4px 18px 18px;
+      border-top:1px solid #eef0f4;
+      background:#fff;
+    ">
+      ${
+        fees.length
+          ?feeBlock
+          :'<div class="empty" style="padding:20px 0">尚未设置年费规则</div>'
+      }
     </div>
-  </summary>
-  <div style="padding: 4px 18px 18px 18px; border-top: 1px solid #eef0f4; background:#fff;">
-    ${fees.length ? feeBlock : '<div class="empty" style="padding:20px 0">尚未设置年费规则</div>'}
-  </div>
-</details>`;
+  </details>
+`;
 const rewardBlock=rewardRulesFor(a.id).map(r=>{
   const isArchived = !!r.archived;
  const period = getPeriodRange(r);
@@ -1288,7 +2338,7 @@ const statsForTarget=createRewardStatsResolver(periodRule);
 
  const targets=Array.isArray(r.targets)?r.targets:[];
 
- const targetRows=isArchived?'':targets.map(t=>{
+ const targetRows=(isArchived||a.archived)?'':targets.map(t=>{
    const metric=t.metric||'totalNet';
    const limit=rewardTargetLimit(t);
 const targetStats=statsForTarget(t);
@@ -1345,11 +2395,17 @@ const achieved=rewardTargetMet(targetStats,t);
    `;
  }).join('');
 
- const ruleAchieved=!isArchived&&rewardRuleAchieved(periodRule);
+ const ruleAchieved=!isArchived&&!a.archived&&rewardRuleAchieved(periodRule);
 
  let contentHtml = '';
 
- if(isArchived){
+ if(a.archived){
+  contentHtml=`
+    <div class="subtle" style="margin-bottom:10px;color:#a0a9b7">
+      账户已归档，当前消费奖励追踪已停止；历史达成记录继续保留。
+    </div>
+  `;
+}else if(isArchived){
    contentHtml = `
      <div class="subtle" style="margin-bottom:10px;color:#a0a9b7">
        该规则已归档，停止追踪新进度。达成情况可查看下方历史记录。
@@ -1379,7 +2435,8 @@ const achieved=rewardTargetMet(targetStats,t);
      </div>
    `;
  }
- return `<div class="card settingsCard" style="margin-top:12px; ${isArchived?'background:#f8f9fc;':''}"><div class="sectionTitle" style="margin-top:0"><h2>${E(r.name)} ${isArchived?'<small style="font-size:11px;color:#8c95a3;font-weight:normal">[已归档]</small>':''}</h2><span class="subtle">${r.cycle==='monthly'?'每月循环':'单次活动'}</span></div>${contentHtml}<div class="settingsActions" style="margin:16px 0 10px"><button class="btn tiny" data-act="editRewardRule" data-id="${E(r.id)}">编辑</button><button class="btn tiny warn" data-act="deleteRewardRule" data-id="${E(r.id)}">删除</button></div>${r.cycle === 'monthly' ? rewardHistoryBlock(r.id) : ''}</div>`
+ return `<div class="card settingsCard" style="margin-top:12px; ${isArchived?'background:#f8f9fc;':''}"><div class="sectionTitle" style="margin-top:0"><h2>${E(r.name)} ${isArchived?'<small style="font-size:11px;color:#8c95a3;font-weight:normal">[已归档]</small>':''}</h2><span class="subtle">${r.cycle==='monthly'?'每月循环':'单次活动'}</span></div>${contentHtml}${a.archived?'':`<div class="settingsActions" style="margin:16px 0 10px"><button class="btn tiny" data-act="editRewardRule" data-id="${E(r.id)}">编辑</button><button class="btn tiny warn" data-act="deleteRewardRule" data-id="${E(r.id)}">删除</button></div>`}
+${rewardHistoryBlock(r.id)}</div>`
 }).join('');
 
 let cc=a.kind==='credit'?`<details class="card" style="margin-top:14px; padding:0; border-radius:21px; overflow:hidden; border:1px solid #e8ebf0; box-shadow:0 2px 12px #152b5107;"><summary style="padding:14px 18px; background:#fff; display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:bold; color:#263344; font-size:15px; outline:none; list-style-type: none !important;"><span>信用卡额度</span><div style="display:flex; align-items:center; gap:10px;"><span style="font-size:12px; color:#718196; font-weight:normal; display:flex; flex-direction:column; align-items:flex-end; line-height:1.3;">已用 ${fmt(creditUsed(a),a.currency)}${isFinite(creditAvailable(a))?'<br>可用 '+fmt(creditAvailable(a),a.currency):''}</span><span style="font-size:10px; color:#a0a9b7;">▼</span></div></summary><div style="padding: 0 18px 18px 18px; border-top: 1px solid #eef0f4; background:#fff;">
@@ -1420,7 +2477,9 @@ ${(a.cardLimit||p)?`<div class="kvline"><span>当前可用额度</span><b>${fmt(
 return `<div class="backRow"><button class="linkStyle" data-act="backAccounts">${ic('left')} 返回账户</button><button class="btn tiny soft" data-act="accountActions" data-id="${E(a.id)}"> 账户操作</button></div><div class="detailHead v41DetailHead" data-v41-theme="${E(a.id)}" style="${v41GradientStyle(a)}"><div class="detailIdentity"><span class="accountIcon ${colors(a.id)}">${accountIconContent(a)}</span><div class="name">${E(a.name)}</div></div><div class="subtle" style="margin-top:5px">${E(a.currency)} · ${E(a.kind==='credit'?'信用卡':a.kind==='wallet'?'钱包':a.kind==='loan'?'贷款':'个人账户')}${a.includeInWealth===false?' · 不计入资产负债统计':''}</div><div class="balance" style="color:${b>0?'#d94b4b':b<0?'#269b62':'#1d2330'}">${fmt(b,a.currency)}</div><div class="miniStats"><span>本月收入 <b style="color:#d94b4b">+${fmt(inc,a.currency)}</b></span><span>本月支出 <b style="color:#269b62">${fmt(out,a.currency)}</b></span></div></div><div class="toolbar accountToolbar">
 <button class="btn soft" data-act="newTx" data-id="${E(a.id)}">记一笔</button>
 <button class="btn soft" data-act="searchAccountTx" data-id="${E(a.id)}">查交易</button>
-</div>${rewardRulesFor(a.id).length?`<div class="sectionTitle"><h2>消费奖励</h2><button class="btn tiny soft" data-act="newRewardRule" data-id="${E(a.id)}">新增规则</button></div>${rewardBlock}`:`<div class="sectionTitle"><h2>消费奖励</h2><button class="btn tiny soft" data-act="newRewardRule" data-id="${E(a.id)}">新增规则</button></div><div class="notice blueTint">尚未设置消费奖励规则。可设置起止日期、目标档位和统计分类。</div>`}${cc?`<div style="margin-top:14px">${cc}</div>`:''}${a.kind==='credit'?feeCard:''}<div class="sectionTitle"><h2>交易流水</h2><span class="subtle">${txs.length}笔</span></div><div class="card">${txs.length?txs.map(x=>txRow(x,a.id)).join(''):'<div class="empty">暂无交易记录</div>'}</div>`}
+</div>${rewardRulesFor(a.id).length
+  ? `<div class="sectionTitle"><h2>消费奖励</h2>${a.archived?'':`<button class="btn tiny soft" data-act="newRewardRule" data-id="${E(a.id)}">新增规则</button>`}</div>${rewardBlock}`
+  : `<div class="sectionTitle"><h2>消费奖励</h2>${a.archived?'':`<button class="btn tiny soft" data-act="newRewardRule" data-id="${E(a.id)}">新增规则</button>`}</div><div class="notice blueTint">${a.archived?'该账户已归档，暂无消费奖励规则或历史记录。':'尚未设置消费奖励规则。可设置起止日期、目标档位和统计分类。'}</div>`}${cc?`<div style="margin-top:14px">${cc}</div>`:''}${a.kind==='credit'?feeCard:''}<div class="sectionTitle"><h2>交易流水</h2><span class="subtle">${txs.length}笔</span></div><div class="card">${txs.length?txs.map(x=>txRow(x,a.id)).join(''):'<div class="empty">暂无交易记录</div>'}</div>`}
 
 function txLabel(x){if(x.type==='transfer')return '账户转账';if(x.type==='loan_repayment')return '贷款还款';if(x.type.startsWith('transfer_'))return '转账记录';return x.description||x.category||({income:'收入',expense:'支出',refund:'退款',adjustment:'余额调整'})[x.type]||'交易'}
 function sortTx(a,b){return (b.date+' '+(b.time||'')).localeCompare(a.date+' '+(a.time||''))||String(b.created||'').localeCompare(String(a.created||''))}
@@ -1484,10 +2543,35 @@ if(f.payees.length && !f.payees.includes(x.payee)) return false;
   const str=[x.description,x.note,x.payee,x.category,tagsText(x),...(x.splits||[]).map(v=>v.category)].filter(Boolean).join(' ').toLocaleLowerCase();
   return quick.text.every(word=>str.includes(word))
    }).sort((a,b)=>{
-   if(ledgerSortBy === 'amount_desc') return Math.abs(b.amount) - Math.abs(a.amount) || sortTx(a,b);
-   if(ledgerSortBy === 'amount_asc') return Math.abs(a.amount) - Math.abs(b.amount) || sortTx(a,b);
-   if(ledgerSortBy === 'time_asc') return sortTx(b,a); // 由远及近
-   return sortTx(a,b); // 默认由近及远
+
+   if(
+     ledgerSortBy==='amount_desc'||
+     ledgerSortBy==='amount_asc'
+   ){
+
+     const aa=txSortAmountCny(a);
+     const bb=txSortAmountCny(b);
+
+     // 汇率缺失的交易统一排在末尾
+     if(aa===null&&bb!==null)return 1;
+     if(bb===null&&aa!==null)return -1;
+
+     if(aa===null&&bb===null){
+       return sortTx(a,b);
+     }
+
+     const diff=ledgerSortBy==='amount_desc'
+       ?bb-aa
+       :aa-bb;
+
+     return diff||sortTx(a,b);
+   }
+
+   if(ledgerSortBy==='time_asc'){
+     return sortTx(b,a);
+   }
+
+   return sortTx(a,b);
  })}
 function renderDrilldownSummary(list, filter){
   if(!list.length) return '<div class="notice blueTint">当前筛选没有匹配交易。</div>';
@@ -1643,10 +2727,40 @@ function ledgerSummary(list){
   const net=v.income-v.expense+v.refund;
   const cell=(label,value,cls='')=>`<div class="ledgerTotal"><small>${label}</small><b class="${cls}">${fmt(value,'CNY',true)}</b></div>`;
   
-  return `<section><h3>CNY 折算 · ${v.count}笔</h3><div class="ledgerTotalGrid">${cell('收入合计',v.income,'plus')}${cell('支出合计',-v.expense,'minus')}${cell('退款合计',v.refund,'plus')}${cell('净收支（不含转账）',net,'net')}${accountId?cell('该账户余额变化（含转账、调整）',v.balanceDelta,'net'):''}</div></section><p class="smallHint">汇总全部匹配交易，金额已统一按汇率折算为人民币；转账与余额调整不计入净收支。若选多账户，跨账户转账在结果中只计一笔。</p>`;
+  return `<section><h3>CNY 折算 · ${v.count}笔</h3><div class="ledgerTotalGrid">${cell('收入合计',v.income,'plus')}${cell('支出合计',-v.expense,'minus')}${cell('退款合计',v.refund,'plus')}${cell('净收支（不含转账）',net,'net')}</div></section><p class="smallHint">汇总全部匹配交易，金额已统一按汇率折算为人民币；转账与余额调整不计入净收支。若选多账户，跨账户转账在结果中只计一笔。</p>`;
 }
 const txTypes=[['income','收入'],['expense','支出'],['transfer','转账'],['loan_repayment','贷款还款'],['refund','退款'],['adjustment','余额调整']];
 function searchSelectedAccount(){return ledgerScope||(filter.accounts.length===1?filter.accounts[0]:'')}
+// 按交易当前展示的账户币种，折算为人民币用于排序
+function txSortAmountCny(x){
+
+  const selectedId=searchSelectedAccount();
+  const selected=selectedId?account(selectedId):null;
+
+  // 单账户筛选时，按该账户实际显示的交易金额计算
+  const useSelected=!!selected&&(
+    x.from===selectedId||x.to===selectedId
+  );
+
+  const a=useSelected
+    ?selected
+    :(account(x.from)||account(x.to));
+
+  const amount=useSelected
+    ?Math.abs(delta(x,selectedId))
+    :Math.abs(Number(x.amount)||0);
+
+  if(!a)return null;
+
+  const rate=a.currency==='CNY'
+    ?1
+    :Number(state.fxRates?.[a.currency]);
+
+  // 汇率缺失时不参与数值比较
+  if(!Number.isFinite(rate)||rate<=0)return null;
+
+  return amount*rate;
+}
 function selectorChecklist(which,list,selected,desc){
   return `<details class="advDetails">
     <summary>${E(desc)}${selected.length?' · 已选 '+selected.length+' 项':''}</summary>
@@ -2108,13 +3222,210 @@ function openRefundLinkPicker(refundId){
   );
 }
 function accountActions(id){
- const a=account(id);if(!a)return t('账户不存在');
- const related=state.transactions.filter(x=>x.from===id||x.to===id),transfers=related.filter(x=>x.type==='transfer');
- modal('账户操作',`<div class="operationHeader"><b>${E(a.name)}</b><strong>${fmt(balance(id),a.currency)}</strong></div><div class="operationSection"><div class="kvline"><span>账户类型</span><b>${E(a.kind==='credit'?'信用卡':a.kind==='loan'?'贷款':'普通账户')}</b></div><div class="kvline"><span>关联交易</span><b>${related.length}笔</b></div></div><div class="operationGrid accountActionGrid">
-<button class="btn soft" data-act="editAccount" data-id="${E(id)}">修改账户</button>
-<button class="btn soft" data-act="deleteAccountForm" data-id="${E(id)}">删除账户</button>
-</div><p class="smallHint">删除含历史交易的账户会连带影响相关转账，请谨慎操作。</p>`,`<button class="btn" data-act="closeModal">关闭</button>`);
-}function deleteAccountForm(id){
+
+  const a=account(id);
+
+  if(!a)return t('账户不存在');
+
+  const related=state.transactions.filter(
+    x=>x.from===id||x.to===id
+  );
+
+  const archived=!!a.archived;
+
+  modal(
+    '账户操作',
+    `
+      <div class="operationHeader">
+        <b>${E(a.name)}</b>
+        <strong>${fmt(balance(id),a.currency)}</strong>
+      </div>
+
+      <div class="operationSection">
+        <div class="kvline">
+          <span>账户类型</span>
+          <b>${E(
+            a.kind==='credit'
+              ?'信用卡'
+              :a.kind==='loan'
+                ?'贷款'
+                :'普通账户'
+          )}</b>
+        </div>
+
+        <div class="kvline">
+          <span>关联交易</span>
+          <b>${related.length}笔</b>
+        </div>
+
+        <div class="kvline">
+          <span>账户状态</span>
+          <b style="color:${archived?'#8794a7':'#168a55'}">
+            ${archived?'已归档':'正常使用'}
+          </b>
+        </div>
+      </div>
+
+      <div class="operationGrid accountActionGrid">
+
+        <button
+          class="btn soft"
+          data-act="editAccount"
+          data-id="${E(id)}"
+        >
+          修改账户
+        </button>
+
+        <button
+          class="btn soft"
+          data-act="${archived?'restoreAccount':'archiveAccount'}"
+          data-id="${E(id)}"
+        >
+          ${archived?'恢复账户':'归档账户'}
+        </button>
+
+        <button
+          class="btn warn full"
+          data-act="deleteAccountForm"
+          data-id="${E(id)}"
+        >
+          删除账户
+        </button>
+
+      </div>
+
+      <p class="smallHint">
+        ${archived
+          ?'恢复后，账户将返回原所属分组（原分组不存在时移至未分组）。'
+          :'归档后保留账户余额和历史交易，账户将移入「销卡销户」分组。'
+        }
+      </p>
+    `,
+    '<button class="btn" data-act="closeModal">关闭</button>'
+  );
+}
+// 归档账户
+async function archiveAccount(id){
+
+  const a=account(id);
+
+  if(!a)return t('账户不存在');
+
+  if(a.archived)return t('该账户已经归档');
+
+  const confirmed=await confirmModal(
+    `确定归档账户「${a.name}」吗？归档后将保留余额和历史交易，但停止日常业务追踪。`,
+    '归档账户'
+  );
+
+  if(!confirmed)return;
+
+  // 确保系统归档分组存在
+  const group=ensureArchivedAccountGroup();
+
+  // 保存归档前的分组信息
+  const old={
+    archived:a.archived,
+    archivedFromGroupId:a.archivedFromGroupId,
+    archivedFromGroup:a.archivedFromGroup,
+    groupId:a.groupId,
+    group:a.group,
+    sortOrder:a.sortOrder
+  };
+
+  a.archived=true;
+  a.archivedFromGroupId=a.groupId||'';
+  a.archivedFromGroup=a.group||'';
+
+  // 移入系统归档分组
+  a.groupId=group.id;
+  a.group=group.name;
+  a.sortOrder=nextAccountSort(a.currency,group.name);
+
+  try{
+    await save();
+  }catch(err){
+    Object.assign(a,old);
+    throw err;
+  }
+
+  accountDetail='';
+  page='accounts';
+
+  closeModal();
+  render();
+
+  t('账户已归档');
+}
+
+
+// 恢复账户
+async function restoreAccount(id){
+
+  const a=account(id);
+
+  if(!a)return t('账户不存在');
+
+  if(!a.archived)return t('该账户未归档');
+
+  const confirmed=await confirmModal(
+    `确定恢复账户「${a.name}」吗？`,
+    '恢复账户'
+  );
+
+  if(!confirmed)return;
+
+  const old={
+    archived:a.archived,
+    archivedFromGroupId:a.archivedFromGroupId,
+    archivedFromGroup:a.archivedFromGroup,
+    groupId:a.groupId,
+    group:a.group,
+    sortOrder:a.sortOrder
+  };
+
+  // 优先按照原分组ID恢复，其次按照原分组名称查找
+  const previousGroup=
+    (state.accountGroups||[]).find(
+      g=>g.id===a.archivedFromGroupId
+    )||
+    (state.accountGroups||[]).find(
+      g=>g.name===a.archivedFromGroup
+    );
+
+  a.archived=false;
+
+  a.groupId=previousGroup?.id||'';
+  a.group=previousGroup?.name||'';
+
+  a.sortOrder=nextAccountSort(
+    a.currency,
+    a.group
+  );
+
+  delete a.archivedFromGroupId;
+  delete a.archivedFromGroup;
+
+  try{
+    await save();
+  }catch(err){
+    Object.assign(a,old);
+    throw err;
+  }
+
+  accountDetail='';
+  page='accounts';
+
+  closeModal();
+  render();
+
+  t(
+    previousGroup
+      ?'账户已恢复'
+      :'账户已恢复至未分组'
+  );
+}
+function deleteAccountForm(id){
  const a=account(id);if(!a)return t('账户不存在');
  const affected=state.transactions.filter(x=>x.from===id||x.to===id);
  const cross=affected.filter(x=>x.type==='transfer'&&x.from!==x.to);
@@ -2189,8 +3500,8 @@ window.showRewardTagSuggestions = function(field){
     box.classList.add('hide');
   }
 };
-function txForm(id='',pref='',template=null){const loanCandidate=state.transactions.find(t=>t.id===id)||template;if(loanCandidate?.type==='loan_repayment'){v41LoanForm(id,pref,template);return}const existing=state.transactions.find(t=>t.id===id);const x=existing||template;editing=id;editKind='tx';txType=x?x.type:'expense';let accountId=x?.from||pref||accountDetail||state.accounts[0]?.id||'';let acc=account(accountId);const options=(choose='')=>sortedAccounts(state.accounts).map(a=>`<option value="${E(a.id)}" ${choose===a.id?'selected':''}>${E(a.name)}（${E(a.currency)}）</option>`).join('');const isTransfer=txType==='transfer';let tags=(x?.tags||[]).join(', ');let files=(x?.attachments||[]).map((f,i)=>`<div class="attachmentChip" data-index="${i}"><details style="flex:1;min-width:0"><summary>📎 ${E(f.name)} · 查看</summary><img src="${E(f.data)}" alt="${E(f.name)}" style="width:100%;max-height:320px;object-fit:contain;margin-top:9px;border-radius:8px"></details><button type="button" class="btn tiny warn" data-act="removeAttachment" data-id="${i}">移除</button></div>`).join('');
-modal(existing?'编辑交易':template?'复制 / 退款交易':'新增交易',`<form id="txForm"><input type="hidden" name="refundOf" value="${E(x?.refundOf||'')}"><div class="choiceTabs" id="txTabs">${['transfer_in','transfer_out'].includes(txType)?`<button type="button" class="active" data-txtype="${txType}">${txType==='transfer_in'?'导入转入':'导入转出'}</button>`:`<button type="button" class="${txType==='expense'?'active':''}" data-txtype="expense">支出</button><button type="button" class="${txType==='income'?'active':''}" data-txtype="income">收入</button><button type="button" class="${txType==='transfer'?'active':''}" data-txtype="transfer">转账</button><button type="button" class="${txType==='loan_repayment'?'active':''}" data-act="v41LoanForm">贷款还款</button><button type="button" class="${txType==='refund'?'active':''}" data-txtype="refund">退款</button>`}</div><label class="inputLabel" id="txFromTitle">账户</label><div id="txFromNative"><select class="field" name="account" id="txFrom">${options(accountId)}</select></div><div id="txFromSearch" class="hide"><button type="button" class="txAccountBtn" data-act="openTxAccountPicker" data-id="from" aria-label="搜索选择转出账户"><span class="txAccountAvatar" id="txFromAvatar"></span><span class="txAccountNames"><b id="txFromLabel"></b><small id="txFromMeta"></small></span><span class="txAccountCaret"></span></button></div><div id="txSwapWrap" class="${isTransfer?'':'hide'}" style="width:100%;display:flex;justify-content:center;align-items:center;margin:26px 0 8px;"><button type="button" class="txSwapBtn" data-act="swapTxAccounts" title="交换转出账户和转入账户" style="display:inline-block;">交换转出、转入账户</button></div><div id="txToWrap" class="${isTransfer?'':'hide'}"><label class="inputLabel" style="margin-top:0">转入账户</label><select class="field txToNativeHidden" name="to" id="txTo">${options(x?.to||state.accounts.find(a=>a.id!==accountId)?.id||'')}</select><div id="txToSearch"><button type="button" class="txAccountBtn" data-act="openTxAccountPicker" data-id="to" aria-label="搜索选择转入账户"><span class="txAccountAvatar" id="txToAvatar"></span><span class="txAccountNames"><b id="txToLabel"></b><small id="txToMeta"></small></span><span class="txAccountCaret"></span></button></div><p class="txTransferHint">点击账户名称即可搜索；不同币种交换时会同步交换转出和到账金额。</p></div><div id="txAccountPicker" class="txAccountPicker hide"><div class="txAccountPickerTitle"><span id="txAccountPickerTitle">搜索账户</span><button type="button" class="btn tiny" data-act="closeTxAccountPicker">收起</button></div><input class="field txAccountPickerInput" type="search" id="txAccountSearchInput" placeholder="搜索账户名称、分组或币种" autocomplete="off" aria-label="搜索账户"><div id="txAccountPickerResults" class="txAccountPickerResults"></div></div><label class="inputLabel">实际金额（<span id="txCurrency">${E(acc?.currency||'CNY')}</span>）</label><input class="field" id="txAmount" type="number" min="0.01" max="999999999999" step="0.01" required inputmode="decimal" name="amount" value="${x?(x.amount/100).toFixed(2):''}" placeholder="0.00"><div id="refundLimitError" class="notice" role="alert"
+function txForm(id='',pref='',template=null){const loanCandidate=state.transactions.find(t=>t.id===id)||template;if(loanCandidate?.type==='loan_repayment'){v41LoanForm(id,pref,template);return}const existing=state.transactions.find(t=>t.id===id);const x=existing||template;editing=id;editKind='tx';txType=x?x.type:'expense';let accountId=existing?.from||(x?.from&&!account(x.from)?.archived?x.from:'')||(pref&&account(pref)&&!account(pref).archived?pref:'')||(accountDetail&&account(accountDetail)&&!account(accountDetail).archived?accountDetail:'')||state.accounts.find(a=>!a.archived)?.id||'';let acc=account(accountId);const options=(choose='')=>sortedAccounts(state.accounts.filter(a=>!a.archived||a.id===choose)).map(a=>`<option value="${E(a.id)}" ${choose===a.id?'selected':''}>${E(a.name)}（${E(a.currency)}）</option>`).join('');const isTransfer=txType==='transfer';let tags=(x?.tags||[]).join(', ');let files=(x?.attachments||[]).map((f,i)=>`<div class="attachmentChip" data-index="${i}"><details style="flex:1;min-width:0"><summary>📎 ${E(f.name)} · 查看</summary><img src="${E(f.data)}" alt="${E(f.name)}" style="width:100%;max-height:320px;object-fit:contain;margin-top:9px;border-radius:8px"></details><button type="button" class="btn tiny warn" data-act="removeAttachment" data-id="${i}">移除</button></div>`).join('');
+modal(existing?'编辑交易':template?'复制 / 退款交易':'新增交易',`<form id="txForm"><input type="hidden" name="refundOf" value="${E(x?.refundOf||'')}"><div class="choiceTabs" id="txTabs">${['transfer_in','transfer_out'].includes(txType)?`<button type="button" class="active" data-txtype="${txType}">${txType==='transfer_in'?'导入转入':'导入转出'}</button>`:`<button type="button" class="${txType==='expense'?'active':''}" data-txtype="expense">支出</button><button type="button" class="${txType==='income'?'active':''}" data-txtype="income">收入</button><button type="button" class="${txType==='transfer'?'active':''}" data-txtype="transfer">转账</button><button type="button" class="${txType==='loan_repayment'?'active':''}" data-act="v41LoanForm">贷款还款</button><button type="button" class="${txType==='refund'?'active':''}" data-txtype="refund">退款</button>`}</div><label class="inputLabel" id="txFromTitle">账户</label><div id="txFromNative"><select class="field" name="account" id="txFrom">${options(accountId)}</select></div><div id="txFromSearch" class="hide"><button type="button" class="txAccountBtn" data-act="openTxAccountPicker" data-id="from" aria-label="搜索选择转出账户"><span class="txAccountAvatar" id="txFromAvatar"></span><span class="txAccountNames"><b id="txFromLabel"></b><small id="txFromMeta"></small></span><span class="txAccountCaret"></span></button></div><div id="txSwapWrap" class="${isTransfer?'':'hide'}" style="width:100%;display:flex;justify-content:center;align-items:center;margin:26px 0 8px;"><button type="button" class="txSwapBtn" data-act="swapTxAccounts" title="交换转出账户和转入账户" style="display:inline-block;">交换转出、转入账户</button></div><div id="txToWrap" class="${isTransfer?'':'hide'}"><label class="inputLabel" style="margin-top:0">转入账户</label><select class="field txToNativeHidden" name="to" id="txTo">${options(existing?.to||(x?.to&&!account(x.to)?.archived?x.to:state.accounts.find(a=>a.id!==accountId&&!a.archived)?.id)||'')}</select><div id="txToSearch"><button type="button" class="txAccountBtn" data-act="openTxAccountPicker" data-id="to" aria-label="搜索选择转入账户"><span class="txAccountAvatar" id="txToAvatar"></span><span class="txAccountNames"><b id="txToLabel"></b><small id="txToMeta"></small></span><span class="txAccountCaret"></span></button></div><p class="txTransferHint">点击账户名称即可搜索；不同币种交换时会同步交换转出和到账金额。</p></div><div id="txAccountPicker" class="txAccountPicker hide"><div class="txAccountPickerTitle"><span id="txAccountPickerTitle">搜索账户</span><button type="button" class="btn tiny" data-act="closeTxAccountPicker">收起</button></div><input class="field txAccountPickerInput" type="search" id="txAccountSearchInput" placeholder="搜索账户名称、分组或币种" autocomplete="off" aria-label="搜索账户"><div id="txAccountPickerResults" class="txAccountPickerResults"></div></div><label class="inputLabel">实际金额（<span id="txCurrency">${E(acc?.currency||'CNY')}</span>）</label><input class="field" id="txAmount" type="number" min="0.01" max="999999999999" step="0.01" required inputmode="decimal" name="amount" value="${x?(x.amount/100).toFixed(2):''}" placeholder="0.00"><div id="refundLimitError" class="notice" role="alert"
 style="display:none;background:#fff4f4;color:#873943;border-color:#f2c7cc;margin-top:8px">
 </div><div id="discountWrap" class="${txType==='expense'?'':'hide'}"><label class="inputLabel">支付时立减优惠（选填）</label><input class="field" id="txDiscount" name="discount" type="number" min="0" step="0.01" inputmode="decimal" value="${x?.discount?(x.discount/100).toFixed(2):''}" placeholder="例如 2.00，不影响实际扣款"><div class="discountPreview" id="discountPreview">原价、优惠和实付将自动计算</div></div><div id="targetAmountWrap" class="${isTransfer?'':'hide'}"><label class="inputLabel">转入金额（实际到账金额）</label><input class="field" id="txToAmount" type="number" step="0.01" min="0.01" name="toAmount" data-manual="false" value="${x?.toAmount?(x.toAmount/100).toFixed(2):''}" placeholder="默认与转出金额相同"><p class="smallHint">同币种允许转出与到账金额不同；跨币种以实际到账额记账，差额不自动视为优惠。</p><div class="v41TransferDifference hide" id="v41TransferDifference"><div id="v41TransferDiffHint" class="smallHint"></div><label class="inputLabel">差额性质（同币种适用）</label><select name="transferDeltaKind" id="v41TransferDeltaKind" class="field"><option value="discount" ${x?.transferDeltaKind==='discount'?'selected':''}>转账优惠 / 减免</option><option value="fee" ${x?.transferDeltaKind==='fee'?'selected':''}>手续费 / 损耗</option><option value="other" ${x?.transferDeltaKind==='other'?'selected':''}>其他差额</option></select></div></div><div class="flexFields"><div><label class="inputLabel">交易日期</label><input class="field" type="date" name="date" required value="${E(x?.date||now())}"></div><div><label class="inputLabel">时间（选填）</label><input class="field" type="time" name="time" value="${E(existing ? (x?.time||'') : (x?.time||nowTime()))}"></div></div><label class="inputLabel">描述</label><input class="field" name="description" id="txDesc" autocomplete="off" maxlength="240" placeholder="输入后联想历史交易" value="${E(x?.description||'')}"><label class="inputLabel">交易对方（选填）</label><input class="field" name="payee" id="txPayee" autocomplete="off" maxlength="240" placeholder="也可输入交易对方进行联想" value="${E(x?.payee||'')}"><div class="suggestBox hide" id="suggestBox"></div><div id="categoryWrap" class="${isTransfer?'hide':''}"><label class="inputLabel">分类</label><div class="catField"><input class="field" name="category" id="txCategory" maxlength="120" value="${E(x?.category||'')}" placeholder="点击右侧选择已有分类"><button type="button" class="btn soft catPickBtn" data-act="openCategoryPicker">选择分类 ▾</button></div><p class="smallHint">可选用 MoneyWiz 导入的历史分类，也可直接输入新名称。</p></div><div id="splitWrap" class="${txType==='expense'?'':'hide'}"><label class="inlineCheck"><input type="checkbox" id="splitToggle" ${x?.splits?.length?'checked':''}> 按多个分类拆分这笔支出（拆分合计等于实付）</label><div id="splitRows" class="${x?.splits?.length?'':'hide'}">${(x?.splits?.length?x.splits:[{category:'',amount:0},{category:'',amount:0}]).map((s,i)=>`<div class="splitLine"><input class="field splitCategory" placeholder="分类" value="${E(s.category)}" readonly><button type="button" class="btn soft" data-act="openSplitCategoryPicker">选择</button><input class="field splitAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="金额" value="${s.amount?(s.amount/100).toFixed(2):''}"><button type="button" class="btn tiny" data-act="removeSplit" data-id="${i}">×</button></div>`).join('')}<button type="button" class="btn tiny soft" data-act="addSplit">+ 添加分类</button></div></div><label class="inputLabel">标签（用逗号分隔）</label>
 <div style="position:relative">
@@ -3262,6 +4573,142 @@ if(name==='pickRewardTag'){
 if(name==='viewAllAnnualFees'){ viewAllAnnualFees(); return; }
 if(name==='newAnnualFee'){ annualFeeForm('', id); return; }
 if(name==='editAnnualFee'){ annualFeeForm(id); return; }
+if(name==='editAnnualFeePeriod'){
+
+  const [feeId,yearText]=String(id).split('|');
+
+  const year=Number(yearText);
+
+  if(!feeId||!Number.isInteger(year))return;
+
+  annualFeePeriodForm(feeId,year);
+
+  return;
+}
+
+if(name==='saveAnnualFeePeriod'){
+
+  const [feeId,yearText]=String(id).split('|');
+
+  const fee=state.annualFees.find(
+    x=>x.id===feeId
+  );
+
+  const year=Number(yearText);
+
+  const form=$('annualFeePeriodForm');
+
+  if(!fee||!form)return;
+
+  if(!form.reportValidity())return;
+
+  const data=new FormData(form);
+
+  const startDate=toDateToken(
+    data.get('startDate')
+  );
+
+  const endDate=toDateToken(
+    data.get('endDate')
+  );
+
+  if(!startDate||!endDate||startDate>endDate){
+    t('请检查考核起止日期');
+    return;
+  }
+
+  const old=getAnnualFeePeriod(fee,year);
+
+  const aggregation=old?.aggregation||
+    fee.aggregation||
+    'cumulative';
+
+  // 每月分别达标，必须覆盖完整自然月
+  if(
+    ['amount','count'].includes(
+      old?.waiverType||fee.waiverType
+    )&&
+    aggregation==='monthly'
+  ){
+
+    const startMonth=startDate.slice(0,7);
+    const endMonth=endDate.slice(0,7);
+
+    if(startDate.slice(8,10)!=='01'){
+      t('每月分别达标时，开始日期必须是月初');
+      return;
+    }
+
+    const [endYear,endMonthNumber]=
+      endMonth.split('-').map(Number);
+
+    const monthEnd=dayInMonth(
+      endYear,
+      endMonthNumber,
+      31
+    );
+
+    if(endDate!==monthEnd){
+      t('每月分别达标时，结束日期必须是月末');
+      return;
+    }
+
+  }
+
+  // 新记录继承当前规则；
+  // 修改旧记录时，保留原有条件快照
+  const newPeriod={
+    feeYear:year,
+    startDate,
+    endDate,
+
+    waiverType:old?.waiverType||fee.waiverType,
+
+    waiverTarget:old?.waiverTarget??
+      fee.waiverTarget,
+
+    aggregation:old?.aggregation||
+      fee.aggregation||
+      'cumulative',
+
+    benefitMode:old?.benefitMode||
+      fee.benefitMode||
+      'waive',
+
+    filterTag:old?.filterTag??
+      fee.filterTag??
+      ''
+  };
+
+  const periods=[...(fee.periods||[])];
+
+  const index=periods.findIndex(
+    p=>Number(p.feeYear)===year
+  );
+
+  if(index>=0){
+    periods[index]=newPeriod;
+  }else{
+    periods.push(newPeriod);
+  }
+
+  fee.periods=periods;
+
+  await save();
+
+  closeModal();
+
+  // 如果是从年费看板打开的二级弹窗，刷新底层看板
+  if($('modalTitle')?.textContent==='年费看板'){
+    viewAllAnnualFees();
+  }else{
+    render();
+  }
+
+  t('年度考核日期已保存');
+
+  return;
+}
 if(name==='deleteAnnualFee'){
   modal('删除年费规则',
     `<div class="dangerZone" style="text-align:center;margin-top:10px;">确定要删除该年费规则吗？<br>此操作不可撤销。</div>`,
@@ -3286,69 +4733,129 @@ if(name==='confirmDeleteAnnualFee'){
   t('已删除');
   return;
 }
-if(name==='payAnnualFee'){
-  const f = state.annualFees.find(x=>x.id===id);
-  if(!f) return;
-  if(!await confirmModal(`确认已缴纳或已免除「${f.name}」的年费吗？系统将顺延至下一年。`)) return;
-  f.lastPaidYear = getFeePeriod(f).targetYear;
-  f.manualAmount = 0; 
-  await save(); 
-  if($('modalTitle').textContent === '年费看板') { viewAllAnnualFees(); } else { render(); }
-  t('已顺延至下一年'); return;
-}
-if(name==='updateFeeProgress'){
-  const f = state.annualFees.find(x=>x.id===id);
-  if(!f) return;
 
-  const isAmount = f.waiverType === 'amount';
-  const returnToDashboard = $('modalTitle')?.textContent === '年费看板';
-  const currentValue = isAmount
-    ? (Number(f.manualAmount||0)/100).toFixed(2)
-    : String(Number(f.manualAmount)||0);
+if(name==='saveAnnualFee'){
 
-  modal('录入年费刷免进度', `
-    <div class="notice blueTint" style="margin-bottom:14px">
-      录入后将按手动填写的数值统计刷免进度。
-    </div>
-    <form id="feeProgressForm">
-      <input type="hidden" name="returnToDashboard" value="${returnToDashboard?'1':'0'}">
-      <label class="inputLabel">${isAmount?'已刷金额（元）':'已刷笔数'}</label>
-      <input class="field" name="value" type="number"
-        min="0" step="${isAmount?'0.01':'1'}"
-        inputmode="${isAmount?'decimal':'numeric'}"
-        value="${E(currentValue)}"
-        placeholder="${isAmount?'请输入已刷金额':'请输入已刷笔数'}">
-      <p class="smallHint">请输入目前累计的${isAmount?'消费金额':'消费笔数'}，可以填写0。</p>
-    </form>
-  `, `
-    <button class="btn" data-act="closeModal">取消</button>
-    <button class="btn" data-act="saveFeeProgress" data-id="${E(f.id)}">保存</button>
-  `);
-  return;
-}
-if(name==='saveFeeProgress'){
-  const f = state.annualFees.find(x=>x.id===id);
-  const form = $('feeProgressForm');
-  if(!f || !form) return;
+  const fEl=$('annualFeeForm');
 
-  const data = new FormData(form);
-  const raw = String(data.get('value')||'').trim();
-  const num = Number(raw);
+  if(!fEl.reportValidity())return;
 
-  if(raw==='' || !Number.isFinite(num) || num<0){
-    t('请输入有效的非负数字');
+  const form=new FormData(fEl);
+
+  const name=String(
+    form.get('name')||''
+  ).trim();
+
+  const waiverType=String(
+    form.get('waiverType')||'none'
+  );
+
+  const old=editing&&state.annualFees.find(
+    x=>x.id===editing
+  );
+
+  if(!name){
+    t('请输入卡片名称');
     return;
   }
 
-  f.manualAmount = f.waiverType==='amount'
-    ? Math.round(num*100)
-    : Math.floor(num);
+  // 年费金额
+  const amount=waiverType==='noAnnualFee'
+    ?0
+    :cents(form.get('amount')||0);
 
-  f.useManual = true;
+  // 收取月份与日期
+  const feeMonth=waiverType==='noAnnualFee'
+    ?(old?.feeMonth||1)
+    :Math.max(
+        1,
+        Math.min(12,Math.floor(
+          Number(form.get('feeMonth'))||1
+        ))
+      );
 
-  const returnToDashboard = data.get('returnToDashboard') === '1';
+  const feeDay=waiverType==='noAnnualFee'
+    ?(old?.feeDay||1)
+    :Math.max(
+        1,
+        Math.min(31,Math.floor(
+          Number(form.get('feeDay'))||1
+        ))
+      );
+
+  // 考核目标
+  let waiverTarget=0;
+
+  if(waiverType==='amount'){
+    waiverTarget=cents(
+      form.get('waiverTarget')||0
+    );
+  }else if(waiverType==='count'){
+    waiverTarget=Math.floor(
+      Number(form.get('waiverTarget'))||0
+    );
+  }
+
+  if(
+    ['amount','count'].includes(waiverType)&&
+    waiverTarget<=0
+  ){
+    t('请输入有效的消费达标目标');
+    return;
+  }
+
+  // 考核方式
+  const aggregation=
+    form.get('aggregation')==='monthly'
+      ?'monthly'
+      :'cumulative';
+
+  // 达标优惠方式
+  const benefitMode=
+    form.get('benefitMode')==='refund'
+      ?'refund'
+      :'waive';
+
+    // 已建立的年度考核记录均保留原有条件快照。
+  // 尚未建立年度记录的年份，首次设置日期时才采用最新规则。
+  const periods=Array.isArray(old?.periods)
+    ?old.periods.map(p=>({...p}))
+    :[];
+
+  const newFee={
+    id:old?.id||uid(),
+    accountId:id,
+    name,
+    amount,
+    feeMonth,
+    feeDay,
+    waiverType,
+    waiverTarget,
+    aggregation,
+    benefitMode,
+
+    // 保留历史年度
+    periods,
+
+    // 保留旧数据字段，兼容升级
+    filterTag:old?.filterTag||'',
+    manualAmount:old?.manualAmount||0,
+    lastPaidYear:old?.lastPaidYear||0,
+    useManual:old?.useManual||false,
+    cutoffType:old?.cutoffType||'same'
+  };
+
+  if(old){
+    Object.assign(old,newFee);
+  }else{
+    state.annualFees.push(newFee);
+  }
+
+  const returnToDashboard=
+    $('modalTitle')?.textContent==='年费看板';
 
   await save();
+
   closeModal();
 
   if(returnToDashboard){
@@ -3357,63 +4864,8 @@ if(name==='saveFeeProgress'){
     render();
   }
 
-  t('进度已更新');
-  return;
-}
-if(name==='saveAnnualFee'){
-  const fEl = $('annualFeeForm');
-  if(!fEl.reportValidity()) return;
-  const form = new FormData(fEl);
-  const name = String(form.get('name')).trim();
-  const waiverType = String(form.get('waiverType'));
-const amount = waiverType === 'noAnnualFee' ? 0 : cents(form.get('amount'));
-  // 注意：这里去掉了 cycleYear 的获取
-  
-  const feeMonth = Math.max(1, Math.min(12, Number(form.get('feeMonth'))));
-  const feeDay = Math.max(1, Math.min(31, Number(form.get('feeDay'))));
-  
-  // 新增：获取统计截止日类型
-  const cutoffType = String(form.get('cutoffType') || 'same');
-  
-  let waiverTarget = 0;
-  if(waiverType==='amount') waiverTarget = cents(form.get('waiverTarget'));
-  else if(waiverType==='count') waiverTarget = Math.max(1, Number(form.get('waiverTarget')));
-  
-  const filterTag = String(form.get('filterTag')||'').trim();
-  const useManual = form.get('useManual') === 'on';
-  
-  const old = editing && state.annualFees.find(x=>x.id===editing);
-  
-  // 组装对象时，去掉了 cycleYear，加上了 cutoffType
-  const newFee = {
-    id: old?.id || uid(),
-    accountId: id, name, amount, feeMonth, feeDay, cutoffType, waiverType, waiverTarget, filterTag, useManual,
-    manualAmount: old?.manualAmount || 0
-  };
-console.log('即将保存的年费规则：', newFee);
-  
-  if(old) Object.assign(old, newFee);
-  else state.annualFees.push(newFee);
-    // 如果修改了规则，让它今天能再次弹窗测试
-  const todayStr = now();
-  let ackList = JSON.parse(localStorage.getItem('jz_fee_ack_list') || '[]');
-  const oldId = old?.id || '';
-  if(oldId) {
-    ackList = ackList.filter(item => !item.startsWith(oldId + '_' + todayStr));
-    localStorage.setItem('jz_fee_ack_list', JSON.stringify(ackList));
-  }
-  const returnToDashboard = $('modalTitle')?.textContent === '年费看板';
+  t('年费规则已保存');
 
-await save();
-closeModal();
-
-if(returnToDashboard){
-  viewAllAnnualFees();
-}else{
-  render();
-}
-
-t('年费规则已保存');
   return;
 }
 if(name==='clearJumpFilter'){
@@ -3798,6 +5250,15 @@ if(returnToDeleteTxId){
 return;
 }
  if(name==='accountActions'){accountActions(id);return}
+if(name==='archiveAccount'){
+  await archiveAccount(id);
+  return;
+}
+
+if(name==='restoreAccount'){
+  await restoreAccount(id);
+  return;
+}
  if(name==='deleteAccountForm'){deleteAccountForm(id);return}
  if(name==='confirmDeleteAccount'){const a=account(id);if(!a||editKind!=='accountDelete'||editing!==id)throw Error('删除操作已失效，请重新打开账户');if($('deleteAccountName').value.trim()!==a.name)throw Error('账户名称不一致，未执行删除');if(!$('deleteAccountAck').checked)throw Error('请先确认已保存备份并理解删除后果');const prev=state;state={...state,accounts:state.accounts.filter(v=>v.id!==id),transactions:state.transactions.filter(x=>x.from!==id&&x.to!==id)};try{await save()}catch(err){state=prev;throw err}accountDetail='';filter.accounts=filter.accounts.filter(v=>v!==id);if(ledgerScope===id)ledgerScope='';closeModal();page='accounts';render();t('账户及关联交易已删除');return}
  if(name==='copyTx'){const x=state.transactions.find(z=>z.id===id);if(!x)throw Error('原交易不存在');if(['adjustment','transfer_in','transfer_out'].includes(x.type))throw Error('该类型交易不能直接复制');txForm('',x.from,{...x,id:'',date:now(),time:'',attachments:[],source:'',importFingerprint:''});return}
@@ -3998,7 +5459,7 @@ if(name==='deleteTx'){
   modal('删除交易', `
     <div class="dangerZone"
       style="text-align:center;margin-top:10px;font-size:16px;line-height:1.6;">
-      确定要永久删除这笔交易吗？此操作不可撤销。
+      确定要永久删除这笔交易吗？<br>此操作不可撤销。
     </div>
     ${refundList}
     <div id="deleteTxError" class="notice"
@@ -4068,11 +5529,12 @@ function renderTxAccountPicker(){
  const panel=$('txAccountPickerResults'),f=$('txForm');if(!panel||!f||!txAccountSide)return;
  const q=String($('txAccountSearchInput')?.value||'').trim().toLocaleLowerCase();
  const other=txAccountSide==='from'?f.elements.to.value:f.elements.account.value;
- const curList=[...new Set(state.accounts.map(a=>a.currency))].sort((a,b)=>a==='CNY'?-1:b==='CNY'?1:a.localeCompare(b));
+ const activeAccounts=state.accounts.filter(a=>!a.archived);
+const curList=[...new Set(activeAccounts.map(a=>a.currency))].sort((a,b)=>a==='CNY'?-1:b==='CNY'?1:a.localeCompare(b));
  let rows=[];for(const currency of curList){
-  let groups=orderedGroupNames(currency,state.accounts.filter(a=>a.currency===currency).map(a=>a.group||''));
+  let groups=orderedGroupNames(currency,activeAccounts.filter(a=>a.currency===currency).map(a=>a.group||''));
   for(const group of groups){
-   const matches=sortedAccounts(state.accounts.filter(a=>a.currency===currency&&(a.group||'')===group&&a.id!==other))
+   const matches=sortedAccounts(activeAccounts.filter(a=>a.currency===currency&&(a.group||'')===group&&a.id!==other))
     .filter(a=>[a.name,a.group||'',a.currency,a.kind==='credit'?'信用卡':'普通账户'].join(' ').toLocaleLowerCase().includes(q));
    if(!matches.length)continue;
    rows.push(`<div class="txAccountPickerGroup">${E(currency)} · ${E(printableGroup(group))}</div>`);
@@ -4552,8 +6014,8 @@ newAccount=function(id=''){v41OldNewAccount(id);v41UpdateThemeSample()};
 const v41OldRender=render;
 render=function(){v41OldRender();v41RefreshAutoTheme()};
 function v41UpdateTransferDiff(){const f=$('txForm'),node=$('v41TransferDifference'),hint=$('v41TransferDiffHint');if(!f||!node||!hint)return;const a=account(f.elements.account.value),b=account(f.elements.to.value);const cross=!a||!b||a.currency!==b.currency;const from=Math.round((Number(f.elements.amount.value)||0)*100),to=Math.round((Number(f.elements.toAmount.value||f.elements.amount.value)||0)*100),diff=to-from;node.classList.toggle('hide',txType!=='transfer'||cross||diff===0);if(txType!=='transfer'||cross||diff===0)return;const kind=$('v41TransferDeltaKind');if(diff>0&&kind.value==='fee')kind.value='discount';if(diff<0&&kind.value==='discount')kind.value='fee';hint.textContent=(diff>0?'到账金额比转出多 ':'到账金额比转出少 ')+fmt(Math.abs(diff),a.currency)+'；请选择差额性质。'}
-function v41LoanForm(id='',pref='',template=null){const x=state.transactions.find(t=>t.id===id)||template;const loans=state.accounts.filter(a=>a.kind==='loan');if(!loans.length){alert('请先新建一个「贷款」类型账户');return}const loan=x?.to&&account(x.to)?.kind==='loan'?account(x.to):account(pref)?.kind==='loan'?account(pref):loans[0];const from=x?.from&&account(x.from)?.kind!=='loan'?account(x.from):state.accounts.find(a=>a.kind!=='loan'&&a.currency===loan.currency);if(!from){alert('请先创建与贷款账户同币种的还款账户');return}editing=id;editKind='loanRepayment';txType='loan_repayment';const opts=list=>list.map(a=>`<option value="${E(a.id)}" ${a.id===(list===loans?loan.id:from.id)?'selected':''}>${E(a.name)} · ${E(a.currency)}</option>`).join('');const payers=state.accounts.filter(a=>a.kind!=='loan'&&a.currency===loan.currency);modal(x?'编辑贷款还款':'新增贷款还款',`<div class="notice blueTint">一次记录银行卡的实际扣款、偿还本金和利息。还款本金减少贷款负债；利息和其他费用计入支出。纯利息还款可将本金填为0，提前还本可将利息填为0。暂不自动生成还款计划。</div><form id="v41LoanForm"><label class="inputLabel">还款账户（实际扣款）</label><select class="field" name="from" id="v41LoanFrom" required>${opts(payers)}</select><label class="inputLabel">贷款账户</label><select class="field" name="to" id="v41LoanTo" required>${opts(loans)}</select><p class="smallHint" id="v41LoanCurrencyHint">仅允许同币种还款，请确保账户币种一致。</p><div class="v41RepayGrid"><div><label class="inputLabel">本次偿还本金</label><input class="field" name="principal" type="number" inputmode="decimal" step="0.01" min="0" required value="${x?(x.principal/100).toFixed(2):''}"></div><div><label class="inputLabel">本次支付利息</label><input class="field" name="interest" type="number" inputmode="decimal" step="0.01" min="0" value="${x?(x.interest/100).toFixed(2):'0'}"></div><div><label class="inputLabel">其他手续费</label><input class="field" name="loanFee" type="number" inputmode="decimal" step="0.01" min="0" value="${x?(x.loanFee/100).toFixed(2):'0'}"></div></div><div class="v41RepayTotal" id="v41LoanTotal"></div><div class="flexFields"><div><label class="inputLabel">交易日期</label><input class="field" name="date" type="date" required value="${E(x?.date||now())}"></div><div><label class="inputLabel">时间（选填）</label><input class="field" name="time" type="time" value="${E(id ? (x?.time||'') : (x?.time||nowTime()))}"></div></div><label class="inputLabel">描述</label><input class="field" name="description" maxlength="240" value="${E(x?.description||'住房贷款还款')}"><label class="inputLabel">交易对方（选填）</label><input class="field" name="payee" maxlength="240" value="${E(x?.payee||'')}"><label class="inputLabel">备注</label><textarea class="field" name="note" rows="2">${E(x?.note||'')}</textarea></form>`,`<button class="btn soft" data-act="closeModal">取消</button><button class="btn soft" data-act="v41SaveLoan">保存还款</button>`);v41UpdateLoanTotal()}
-function v41SyncLoanPayers(){const f=$('v41LoanForm');if(!f)return;const loan=account(f.elements.to.value),old=f.elements.from.value;if(!loan)return;const eligible=state.accounts.filter(a=>a.kind!=='loan'&&a.currency===loan.currency);f.elements.from.innerHTML=eligible.map(a=>`<option value="${E(a.id)}" ${a.id===old?'selected':''}>${E(a.name)} · ${E(a.currency)}</option>`).join('');v41UpdateLoanTotal()}
+function v41LoanForm(id='',pref='',template=null){const x=state.transactions.find(t=>t.id===id)||template;const loans=state.accounts.filter(a=>a.kind==='loan'&&(!a.archived||(id&&a.id===x?.to)));if(!loans.length){alert('请先新建一个「贷款」类型账户');return}const loan=x?.to&&account(x.to)?.kind==='loan'?account(x.to):account(pref)?.kind==='loan'?account(pref):loans[0];const from=x?.from&&account(x.from)?.kind!=='loan'&&(!account(x.from)?.archived||id)?account(x.from):state.accounts.find(a=>a.kind!=='loan'&&!a.archived&&a.currency===loan.currency);if(!from){alert('请先创建与贷款账户同币种的还款账户');return}editing=id;editKind='loanRepayment';txType='loan_repayment';const opts=list=>list.map(a=>`<option value="${E(a.id)}" ${a.id===(list===loans?loan.id:from.id)?'selected':''}>${E(a.name)} · ${E(a.currency)}</option>`).join('');const payers=state.accounts.filter(a=>a.kind!=='loan'&&a.currency===loan.currency&&(!a.archived||(id&&a.id===from.id)));modal(x?'编辑贷款还款':'新增贷款还款',`<div class="notice blueTint">一次记录银行卡的实际扣款、偿还本金和利息。还款本金减少贷款负债；利息和其他费用计入支出。纯利息还款可将本金填为0，提前还本可将利息填为0。暂不自动生成还款计划。</div><form id="v41LoanForm"><label class="inputLabel">还款账户（实际扣款）</label><select class="field" name="from" id="v41LoanFrom" required>${opts(payers)}</select><label class="inputLabel">贷款账户</label><select class="field" name="to" id="v41LoanTo" required>${opts(loans)}</select><p class="smallHint" id="v41LoanCurrencyHint">仅允许同币种还款，请确保账户币种一致。</p><div class="v41RepayGrid"><div><label class="inputLabel">本次偿还本金</label><input class="field" name="principal" type="number" inputmode="decimal" step="0.01" min="0" required value="${x?(x.principal/100).toFixed(2):''}"></div><div><label class="inputLabel">本次支付利息</label><input class="field" name="interest" type="number" inputmode="decimal" step="0.01" min="0" value="${x?(x.interest/100).toFixed(2):'0'}"></div><div><label class="inputLabel">其他手续费</label><input class="field" name="loanFee" type="number" inputmode="decimal" step="0.01" min="0" value="${x?(x.loanFee/100).toFixed(2):'0'}"></div></div><div class="v41RepayTotal" id="v41LoanTotal"></div><div class="flexFields"><div><label class="inputLabel">交易日期</label><input class="field" name="date" type="date" required value="${E(x?.date||now())}"></div><div><label class="inputLabel">时间（选填）</label><input class="field" name="time" type="time" value="${E(id ? (x?.time||'') : (x?.time||nowTime()))}"></div></div><label class="inputLabel">描述</label><input class="field" name="description" maxlength="240" value="${E(x?.description||'住房贷款还款')}"><label class="inputLabel">交易对方（选填）</label><input class="field" name="payee" maxlength="240" value="${E(x?.payee||'')}"><label class="inputLabel">备注</label><textarea class="field" name="note" rows="2">${E(x?.note||'')}</textarea></form>`,`<button class="btn soft" data-act="closeModal">取消</button><button class="btn soft" data-act="v41SaveLoan">保存还款</button>`);v41UpdateLoanTotal()}
+function v41SyncLoanPayers(){const f=$('v41LoanForm');if(!f)return;const loan=account(f.elements.to.value),old=f.elements.from.value;if(!loan)return;const eligible=state.accounts.filter(a=>a.kind!=='loan'&&a.currency===loan.currency&&(!a.archived||a.id===old));f.elements.from.innerHTML=eligible.map(a=>`<option value="${E(a.id)}" ${a.id===old?'selected':''}>${E(a.name)} · ${E(a.currency)}</option>`).join('');v41UpdateLoanTotal()}
 function v41UpdateLoanTotal(){const f=$('v41LoanForm'),node=$('v41LoanTotal');if(!f||!node)return;let total=['principal','interest','loanFee'].reduce((s,k)=>s+(Number(f.elements[k].value)||0),0),from=account(f.elements.from.value),to=account(f.elements.to.value);node.innerHTML=`<div><small>银行卡实际扣款</small><b>${fmt(Math.round(total*100),from?.currency||'CNY')}</b></div><div><small>其中本金减少负债</small><b>${fmt(Math.round((Number(f.elements.principal.value)||0)*100),to?.currency||'CNY')}</b></div>`;let hint=$('v41LoanCurrencyHint');if(hint)hint.textContent=from&&to&&from.currency===to.currency?`币种：${from.currency}，按本金＋利息＋费用自动计算扣款。`:'⚠️ 两个账户币种必须一致，请重新选择。';}
 async function v41SaveLoan(){const f=$('v41LoanForm');if(!f||!f.reportValidity())return;const form=new FormData(f),from=String(form.get('from')),to=String(form.get('to')),a=account(from),b=account(to);if(!a||!b||from===to||b.kind!=='loan'||a.kind==='loan'||a.currency!==b.currency)throw Error('请选同币种的非贷款还款账户与贷款账户');const principal=cents(form.get('principal')),interest=cents(form.get('interest')||'0'),loanFee=cents(form.get('loanFee')||'0');if(principal<0||interest<0||loanFee<0)throw Error('本金、利息和费用都不能为负数');const amount=principal+interest+loanFee;if(!Number.isSafeInteger(amount)||amount<=0)throw Error('还款总额异常');const old=editing&&state.transactions.find(x=>x.id===editing);const x={id:old?.id||uid(),type:'loan_repayment',from,to,amount,toAmount:principal,principal,interest,loanFee,transferDeltaKind:'',date:String(form.get('date')),time:String(form.get('time')||''),category:'贷款还款',description:String(form.get('description')||'').trim(),payee:String(form.get('payee')||'').trim(),note:String(form.get('note')||'').trim(),transferPeer:'',tags:old?.tags||[],discount:0,splits:[],attachments:old?.attachments||[],adjustSign:-1,created:old?.created||new Date().toISOString(),importFingerprint:old?.importFingerprint||'',source:old?.source||''};if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date))throw Error('还款日期无效');if(old)Object.assign(old,x);else state.transactions.push(x);await save();closeModal();render();t('贷款还款已保存，本金不计支出')}
 
@@ -5040,7 +6502,22 @@ document.addEventListener('change',e=>{
     render(); // 刷新页面更新选中数量
     return;
   }
-  let id=e.target.id;if(handleFilterChange(e))return;if(id==='reportDateStart'){reportDateStart=e.target.value;render();return}
+  let id=e.target.id;
+
+if(id==='annualFeeYearSelect'){
+  const year=Number(e.target.value);
+
+  if(Number.isInteger(year)){
+    annualFeeSelectedYear=year;
+  }
+
+  viewAllAnnualFees();
+  return;
+}
+
+if(handleFilterChange(e))return;
+
+if(id==='reportDateStart'){reportDateStart=e.target.value;render();return}
 if(id==='reportDateEnd'){reportDateEnd=e.target.value;render();return}else if(id==='reportCurrency'){reportCurrency=e.target.value;render()}else if((id==='txFrom'||id==='txTo')&&$('txForm'))adaptTxForm();else if((id==='accountKind'||id==='accountCurrency')&&$('accountForm')){adaptAccountForm();updateAccountIconPreview()}else if(id==='accountIconChoice'&&$('accountForm'))updateAccountIconPreview();else if(id==='accountIconFile'&&$('accountForm')){if(e.target.files?.length)$('accountIconChoice').value='custom';updateAccountIconPreview()}else if(id==='splitToggle')$('splitRows').classList.toggle('hide',!e.target.checked);else if(id==='csvEncoding'&&csvContext&&csvContext.encoding!==e.target.value){const encoding=e.target.value;loadCsv(csvContext.file,encoding).catch(err=>alert('重读CSV失败：'+err.message))}});
 
 // ===== v4.3 信用卡还款强提醒 =====
@@ -5090,7 +6567,7 @@ function checkRepaymentReminders(){
 
         const targets=[];
   for(const a of state.accounts){
-    if(a.kind!=='credit'||a.hidden||a.isAutoRepay)continue; // 自动还款的跳过
+    if(a.kind!=='credit'||a.hidden||a.isAutoRepay||a.archived)continue; // 自动还款及已归档账户跳过
     const group=state.accountGroups.find(g=>g.id===a.groupId);
     if(!group||group.name!=='流动负债')continue;
     
@@ -5109,7 +6586,7 @@ function checkRepaymentReminders(){
 }
 
 function showRepaymentAlert(accounts){
-  const rows=accounts.map(a=>`<label class="v41BatchItem" style="align-items:flex-start"><input type="checkbox" class="repayCheck" data-id="${E(a.id)}" style="margin-top:3px"><span style="flex:1;min-width:0"><b style="font-size:15px">${E(a.name)}</b><small style="color:#d94b4b;font-weight:bold">还款日：${a.dueDateStr}${a.daysLeft === 0 ? '（今天）' : `（还有 ${a.daysLeft} 天）`}</small></span></label>`).join('');
+  const rows=accounts.map(a=>`<label class="v41BatchItem" style="align-items:flex-start"><input type="checkbox" class="repayCheck" data-id="${E(a.id)}" style="margin-top:3px"><span style="flex:1;min-width:0"><b style="font-size:15px">${E(a.name)}</b><small style="color:#d94b4b;font-weight:bold">还款日：${a.dueDateStr}${a.daysLeft === 0 ? '（今天）' : `（还有${a.daysLeft}天）`}</small></span></label>`).join('');
   
   modal('信用卡还款提醒',`<div class="notice" style="background:#fff0e8;border-color:#f5c7ac;color:#994c22;font-weight:bold">以下信用卡临近还款日，请确认还款状态：</div><div class="v41BatchList" style="margin-top:15px">${rows}</div><p class="smallHint">勾选“已还款”后，本月将不再提醒该卡。</p>`,`<button class="btn blue" id="btnConfirmRepay" disabled data-act="confirmRepayment">确认并关闭</button>`);
   
