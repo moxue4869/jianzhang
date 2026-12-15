@@ -1937,7 +1937,7 @@ function annualFeeCardHtml(fee,year){
     if(!period){
 
       content=`
-        <div class="notice blueTint" style="margin-top:10px">
+        <div class="notice blueTint" style="margin-top:10px;padding:7px 10px;line-height:1.2;min-height:30px;display:flex;align-items:center">
           尚未设置本年度消费考核日期。
         </div>
       `;
@@ -2092,9 +2092,9 @@ function annualFeeCardHtml(fee,year){
         gap:8px;
         align-items:center;
       ">
-        <b style="font-size:13px">${E(a.name)} · ${E(fee.name)}</b>
+        <b style="font-size:13px;min-width:0;flex:1;overflow-wrap:anywhere">${E(a.name)} · ${E(fee.name)}</b>
 
-        <span style="font-size:11px;color:#8994a3">
+        <span style="font-size:11px;color:#8994a3;white-space:nowrap;flex:none;text-align:right">
           ${E(feeText)}
         </span>
       </div>
@@ -4326,7 +4326,7 @@ function viewPoolCards(poolId){
   if(accounts.length===0){t('该额度池暂无关联信用卡');return}
   if(accounts.length===1){accountDetail=accounts[0].id;page='accounts';render();window.scrollTo(0,0);return}
   
-  modal(p.name+' · 选择信用卡',`<div class="notice blueTint">该额度池下有多张信用卡，请选择要查看的账户：</div><div class="v41GroupList" style="margin-top:12px;">${accounts.map(a=>`<button class="poolCard" data-act="viewPoolCardItem" data-id="${E(a.id)}"><div><b>${E(a.name)}</b><small>已用 ${fmt(creditUsed(a),a.currency)} / 可用 ${fmt(creditAvailable(a),a.currency)}</small></div><span style="font-size:12px;color:#929ca9;">查看 ›</span></button>`).join('')}</div>`,`<button class="btn" data-act="closeModal">取消</button><button class="btn soft" data-act="editPool" data-id="${E(poolId)}">编辑额度池</button>`);
+  modal('选择信用卡',`<div class="notice blueTint"><b>${E(p.name)}</b><br>该额度池下有多张信用卡，请选择要查看的账户：</div><div class="v41GroupList" style="margin-top:12px;">${accounts.map(a=>`<button class="poolCard" data-act="viewPoolCardItem" data-id="${E(a.id)}"><div><b>${E(a.name)}</b><small>已用 ${fmt(creditUsed(a),a.currency)} / 可用 ${fmt(creditAvailable(a),a.currency)}</small></div><span style="font-size:12px;color:#929ca9;">查看 ›</span></button>`).join('')}</div>`,`<button class="btn" data-act="closeModal">取消</button><button class="btn soft" data-act="editPool" data-id="${E(poolId)}">编辑额度池</button>`);
 }
 function reconcile(id){let a=account(id);if(!a)return;editing=id;editKind='reconcile';modal('校准账户余额',`<div class="notice blueTint">MoneyWiz 导出 CSV 后，若期初余额或转账缺少对应记录，可以核对当前余额。校准只调整本账户的余额基准，<b>不会记入收入或支出</b>。</div><p class="inputLabel">${E(a.name)} · 当前计算余额</p><div style="font-size:27px;font-weight:730">${fmt(balance(a.id),a.currency)}</div><label class="inputLabel">MoneyWiz 中该账户当前余额</label><input id="reconcileTarget" class="field" type="number" step="0.01" inputmode="decimal" value="${(balance(a.id)/100).toFixed(2)}"><p class="smallHint">建议先比较导入记录笔数、日期和转账，再用此功能校准。</p>`,`<button class="btn soft" data-act="closeModal">取消</button><button class="btn soft" data-act="applyReconcile">确认校准</button>`)}
 function download(blob,name){let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)}
@@ -5585,7 +5585,7 @@ function showSuggestions(field){
   let when=[x.date,x.time||''].join(' ');if(when>o.last)o.last=when;
   matches.set(key,o);
  }
- window.__suggestions=[...matches.values()].sort((a,b)=>b.pair-a.pair||b.same-a.same||b.count-a.count||b.last.localeCompare(a.last)).slice(0,8);
+ window.__suggestions=[...matches.values()].sort((a,b)=>b.pair-a.pair||b.same-a.same||b.count-a.count||b.last.localeCompare(a.last)).slice(0,20);
  box.classList.toggle('hide',!window.__suggestions.length);
  box.innerHTML=window.__suggestions.map((x,i)=>{
   const transfer=txType==='transfer';
@@ -5848,6 +5848,11 @@ let html=v422OldRenderReports();
   const change=(label,value)=>{const re=new RegExp('(<small>'+label+'<\\/small>\\s*<b(?: style="[^"]*"| class="[^"]*")?>)([^<]*)(<\\/b>)');html=html.replace(re,(_,a,b,c)=>a+fmt(value,cur)+c)};
   change('收入',s.income); change('实际支出',s.netExpense); change('结余',s.net);
   change('立减优惠',s.discount); change('实际支付',s.paid-s.refund);
+  // 根据当前筛选后的结余金额同步更新颜色
+  html=html.replace(
+    /(<small>结余<\/small>\s*<b) style="[^"]*"/,
+    (_,prefix)=>`${prefix} style="color:${s.net>=0?'#d94b4b':'#269b62'}"`
+  );
   
   // 替换分类卡片
   // 重新聚合分类数据
