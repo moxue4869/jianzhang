@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="简账"><title>简账 v4.11.0</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="简账"><title>简账 v4.11.1</title>
 <style>
 summary { list-style: none !important; }
 summary::-webkit-details-marker { display: none !important; }
@@ -269,7 +269,7 @@ details.report-cat-more[open] .rank-txt-close {
 .psPreview .psLine:last-of-type,.psPreview .psHint{margin-bottom:0}
 .psPreview .psLine:first-child>b{font-size:19px}
 .psFigures{grid-template-columns:repeat(var(--report-columns,2),minmax(0,1fr));border-bottom:1px solid #d8e6fa;padding-bottom:10px;margin-bottom:10px}
-.psFigures b{display:block;white-space:nowrap;font-size:19px;letter-spacing:-.25px;color:#175eaa;line-height:1.3;margin-top:3px;overflow-wrap:normal;word-break:normal}
+.psFigures b{display:block;white-space:nowrap;font-size:19px;letter-spacing:-.25px;color:var(--ink);line-height:1.3;margin-top:3px;overflow-wrap:normal;word-break:normal}
 .ps .psIn{color:#d94b4b}
 .ps .psOut{color:#228957}
 .ps .psName{font-size:19px;font-weight:700}
@@ -338,11 +338,11 @@ details.report-cat-more[open] .rank-txt-close {
 .rwCaption .rwMini{border:0;background:none;font-size:12px;color:#116dca;padding:6px 0;white-space:nowrap;min-height:34px}
 .rwExisting{background:#e7f2ff;color:#2d537e;border-radius:13px;padding:6px 10px;margin-top:6px;font-size:12px}
 .rwExisting span{min-width:0;overflow-wrap:anywhere}
-#rwBankInfo{margin-top:7px;border:0;background:#edf4ff;border-radius:13px;padding:0 11px}
+#rwBankInfo{margin:0;border:0;border-top:1px solid var(--line);background:transparent;border-radius:0;padding:0}
 #rwBankInfo[open]{padding-bottom:10px}
-#rwBankInfo>summary span{color:#406388;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
+#rwBankInfo>summary span{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
 #rwBankInfo[open] .inputLabel[for="rwBank"]{margin-top:0}
-#rwBack[readonly]{color:#15599f;background:#eef6ff}
+#rwBack[readonly]{color:var(--ink);background:transparent}
 #rwBrief{font-size:12px;color:#647890;margin-top:6px}
 .rwPlanLine{padding:11px 0;border-bottom:1px solid #e9edf4;flex-wrap:wrap;row-gap:4px}
 .rwPlanLine>div{min-width:0;overflow-wrap:anywhere}
@@ -809,8 +809,8 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 .vFooter{text-align:center;margin:24px 0 12px}
 .vHelp>summary{cursor:pointer;color:var(--blue);padding:6px 0}
 .vUnit{font-size:12px;margin-left:7px;font-weight:400}
-.vLarge,.wealthHero .mainNumber,.vSummary .vNet b{display:block;line-height:1.23;font-size:34px;font-weight:715;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-1px;color:var(--ink)!important;margin:3px 0}
-.vTop,.content,.modalPanel,.catSheet,.jDialog{font-variant-numeric:tabular-nums;text-autospace:no-autospace}
+.vLarge,.wealthHero .mainNumber,.vSummary .vNet b{display:block;line-height:1.23;font-size:34px;font-weight:715;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-1px;margin:3px 0}
+.vTop,.content,.modalPanel,.catSheet,.jDialog{font-variant-numeric:proportional-nums;text-autospace:no-autospace}
 #uiBar.bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:0;border-top:1px solid var(--line);padding:4px 7px calc(4px + var(--safeBottom));background:var(--glass);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);box-shadow:none;border-radius:0}
 #uiBar .navBtn{width:100%;min-width:0;height:auto;min-height:49px;margin:0;padding:3px 0;gap:3px;font-size:11px;line-height:1.22;color:var(--muted);display:flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;border:none;border-radius:10px;font-weight:500}
 #uiBar .navBtn.active,#uiBar .navAdd{color:var(--blue)}
@@ -898,10 +898,10 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 .app .accountRow{position:relative;display:flex;align-items:center;min-height:58px;padding:10px 15px;gap:11px;border:0;background:var(--panel);color:var(--ink);width:100%}
 .app .accountRow .accountIcon{width:32px;height:32px;background:var(--cardColor,#2780f4);color:white;border-radius:8px;box-shadow:none!important}
 .app .accountRow .accountIcon:has(img){background:transparent}
-.accountRow .accountName{font-size:16px;letter-spacing:0;font-weight:510;line-height:1.35}
+.accountRow .accountName{font-size:15px;letter-spacing:0;font-weight:550;line-height:1.35}
 .accountRow .accountMoney{font-size:15px;font-weight:580;max-width:51%;line-height:1.45}
 .accountRow .arrow{margin:0 2px 0 0}
-.app .accountRow .accountName+span{font-size:11px!important;line-height:1.3!important;padding:0!important;background:transparent!important;color:var(--muted)!important}
+
 .vBalance{text-align:center;margin:19px auto 0}
 .vBalance .vCaption{justify-content:center;font-size:15px}
 .vBalance .vLarge{font-size:clamp(30px,9.2vw,41px);margin:7px 0 9px}
@@ -916,7 +916,7 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 .vRuleMenu .icon{width:19px;height:19px}
 .jReward .rpHead>.rpFlex{padding-right:34px}
 .jReward .rpHead h2,.rpLine .rpLabel{color:var(--ink);font-weight:600}
-.jReward .rpHead h2{font-size:16px}
+.jReward .rpHead h2{font-size:15px}
 .jReward .rpHead .rpCycle,.jReward .rpPeriod,.rpLine .rpNums{font-size:13px;color:var(--muted)}
 .jReward .rpLine{padding:0;border:0;border-radius:0;background:none}
 .jReward .rpLine+.rpLine{border:0;border-radius:0;border-top:1px solid var(--line);padding-top:10px;margin-top:10px;background:none}
@@ -929,7 +929,7 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 .rpDone .barFill{background:#24a568}
 .rpGate .barFill{background:#e3a044}
 .card.jFoldCard{border-radius:var(--radius);border:0;box-shadow:none;background:var(--panel);margin-top:12px}
-.card.jFoldCard>summary{background:var(--panel)!important;font-size:16px!important;line-height:1.3;min-height:54px;padding:12px 16px!important;color:var(--ink)!important}
+.card.jFoldCard>summary{background:var(--panel)!important;font-size:15px!important;line-height:1.3;min-height:54px;padding:12px 16px!important;color:var(--ink)!important}
 .card.jFoldCard .jFoldMeta,.jFoldCard>summary>div>span:first-child{font-size:13px!important;color:var(--muted)!important}
 .jFoldCard>.jFoldBody{background:var(--panel);border-color:var(--line);padding-inline:16px}
 .jPosInfo .jFoldBody>.psLine{padding:10px 0;font-size:15px}
@@ -984,14 +984,14 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 #ledgerResults .txRow:has(+.vDay),#ledgerResults .txRow:last-child{border-bottom-left-radius:var(--radius);border-bottom-right-radius:var(--radius)}
 .txGlyph,.txGlyph.income,.txGlyph.expense,.txGlyph.transfer{width:33px;height:33px;background:var(--page);border:1px solid var(--line);color:var(--muted);border-radius:9px;box-shadow:none}
 .txGlyph .icon{width:19px;height:19px}
-.txTitle{font-size:16px;font-weight:560;color:var(--ink);line-height:1.35}
+.txTitle{font-size:15px;font-weight:570;color:var(--ink);line-height:1.35}
 .txInfo{font-size:12px;line-height:1.45;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .txRow .txMoney{font-size:15px;font-weight:590;max-width:60%;line-height:1.3}
 .txRow .txMoney.positive,.ps .psIn{color:var(--red)}
 .txRow .txMoney.expense,.ps .psOut{color:var(--green)}
 .txRow .txMoney.transferAmount{color:var(--blue)}
 .txRow[data-act]:after{content:"";width:6px;height:6px;border:solid var(--sub);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);opacity:.55;flex:none}
-@media(max-width:360px){.txRow .txMoney,.accountRow .accountMoney{font-size:14px}.app .txRow,.app .accountRow{gap:8px;padding-inline:11px}.txRow[data-act]:after{display:none}.app .accountRow .accountName{font-size:15px}.transaction .txTitle{font-size:15px}.vTop:has([data-act=uiOptions]){grid-template-columns:50px minmax(0,1fr) 80px}}
+@media(max-width:360px){.txRow .txMoney,.accountRow .accountMoney{font-size:14px}.app .txRow,.app .accountRow{gap:8px;padding-inline:11px}.txRow[data-act]:after{display:none}.app .accountRow .accountName{font-size:15px}.txRow .txTitle{font-size:15px}.vTop:has([data-act=uiOptions]){grid-template-columns:50px minmax(0,1fr) 80px}}
 
 
 /* 报表 */
@@ -1096,7 +1096,7 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 #modal .vSum .rwMini{padding:0;min-height:23px;color:var(--blue)}
 #modal #rwEntry .psHint{font-size:12px;line-height:1.45;margin:0 0 9px;color:var(--muted)}
 #modal .vSum .jMultiple label{font-size:15px;color:var(--ink)}
-#modal .psFold.vSolo>summary{font-size:15px;font-weight:510;padding:14px 0}
+#modal .psFold.vSolo>summary,#modal #rwBankInfo>summary{font-size:15px;font-weight:510;padding:14px 0}
 #modal .psFold.vSolo>summary span{color:var(--muted)}
 #modal #psPreview{padding:13px 15px}
 #psPreview .psFigures{border-color:var(--line);margin-bottom:4px}
@@ -1109,8 +1109,8 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 #psPreview label.jArrival b{color:var(--ink);font-weight:550}
 #psPreview .psHint{color:var(--muted)}
 #modal .vTags{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center}
-#modal .vTags .inputLabel{margin:0}
-#modal .vTags input{font-size:15px}
+#modal .vFormGroup.vTags>label.inputLabel{margin:0}
+#modal .vTags input{font-size:16px}
 #modal #txForm .vFrom #txFromTitle,#modal #txForm .vAmounts>label:first-child{margin-top:9px;color:var(--muted);font-size:14px}
 #modal #txForm .vAmounts #txAmount{font-weight:620;font-size:25px;text-align:left}
 #modal .vAmounts #discountPreview{grid-column:1/-1}
@@ -1172,7 +1172,7 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 #modal #txForm .vAmounts #discountWrap>label{font-size:15px}
 #modal #txForm .vAmounts #discountWrap>input{font-size:17px!important}
 #modal .vMoreActions{display:grid;grid-auto-rows:minmax(45px,auto);gap:9px}
-.vTitle,.vTop,.jReward,.vSetGroup,.accountRow,.txRow,.vFormGroup,.rpItem{font-variant-numeric:tabular-nums}
+.vFigures b,.psLine b,.psFigures b,.jFoldMeta,.rpNums,.rpLine strong,.ledgerTotal b,.wealthStats strong,.vSummary b,.kvline b,.vArrival b,.vAmounts input,.vMoneyRows input{font-variant-numeric:tabular-nums}
 .vTop,.vTitle,#modalTitle,.vSheetIn{isolation:isolate}
 .vFormGroup .aqSingle{min-width:0}
 #quickTypes button,#txTabs.psTabs button,#modal #psEntry .psTabs button{font-size:clamp(12px,3.5vw,14px);padding-inline:4px;min-width:0;flex:1 0 auto;min-height:32px}
@@ -1264,7 +1264,7 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 #modal .ps .jGroup{background:transparent}
 #modal .ps .jGroup .psOffer{background:var(--panel);border:0;border-radius:var(--radius);padding:14px 15px}
 #modal .ps .psSection{border-color:var(--line)}
-#modal .aqBox .aqSearch,#modalBody .rpCheck,#modalBody .rpOptions,#modal .rwCard,#modal .ps .psInner,#modal .rwExisting,#modal .psSearch,#modal .v41ThemeSettings,#modal .psRow.psPick,#modal .ps .psSwitch,#modal .aqList{background:var(--panel);border-color:var(--line);box-shadow:none}
+#modal .aqBox .aqSearch,#modalBody .rpCheck,#modalBody .rpOptions,#modal .rwCard,#modal .ps .psInner,#modal .rwExisting,#modal .psSearch,#modal .psRow.psPick,#modal .ps .psSwitch,#modal .aqList{background:var(--panel);border-color:var(--line);box-shadow:none}
 #modal .aqBox .aqSearch .aqQuery,#content .aqBox .aqQuery{background:none!important;color:var(--ink)!important;border:none;box-shadow:none!important}
 #modal .v42CatRow{border-color:var(--line)}
 #modal .v42CatEdit,#modal .sortArrow,.v42Pill{color:var(--blue);background:var(--tint);border:0}
@@ -1379,6 +1379,155 @@ svg.icon{width:22px;height:22px;stroke-width:1.85;vertical-align:middle;flex:non
 #content .vOptions .searchActions .subtle{display:none}
 #content .txInfo{overflow-wrap:anywhere}
 #content .groupHeader:active,#content button.vSetRow:active{opacity:1;background-color:var(--touch)}
+
+
+
+/* 4.11.1 · 账本的文字层级、金额、主题和规则状态 */
+:root{
+ --ink:#1c1c1e;--detail:#48484a;--muted:#707079;--line:#e5e5ea;
+ --earned:#137848;--earned-bg:#e4f6ec;--pending:#9a5104;--pending-bg:#fff0d9;
+ --room:#125fb2;--room-bg:#e8f2ff;--idle:#64646b;--idle-bg:#eeeef2;
+}
+@media(prefers-color-scheme:dark){
+ :root{--ink:#f5f5f7;--detail:#d3d3d8;--muted:#b3b3be;--line:#39393d;
+ --earned:#66e2a1;--earned-bg:#123c2b;--pending:#ffc16a;--pending-bg:#47301a;
+ --room:#83c0ff;--room-bg:#153457;--idle:#c0c0c6;--idle-bg:#36363a}
+}
+#content .vIncome,#modal .vIncome,#content .psIn,#modal .psIn{color:var(--red)!important}
+#content .vExpense,#modal .vExpense,#content .psOut,#modal .psOut{color:var(--green)!important}
+#content .vNeutral,#modal .vNeutral{color:var(--muted)!important}
+#content .vBalance,#modal #v41ThemeSample{
+ background:var(--panel);
+ background:linear-gradient(118deg,color-mix(in srgb,var(--cardColor,#5086c1) 13%,var(--panel)),color-mix(in srgb,var(--cardColor,#5086c1) 4%,var(--panel)) 94%);
+ border:1px solid var(--line);
+ border-color:color-mix(in srgb,var(--cardColor,#5086c1) 12%,var(--panel));
+ border-radius:var(--radius)
+}
+#content .vBalance{margin:8px auto 0;padding:15px 10px 13px}
+#content .vBalance .vFigures{margin:4px 0 0;color:var(--detail)}
+#content .vBalance .vCaption,#modal #v41ThemeSample{color:var(--detail)}
+#content .vBalance .vLarge{margin:5px 0 8px}
+#modal .v41ThemeSettings{padding:0;background:transparent;border:0;margin:18px 0 15px}
+#modal #v41ThemeSample{border-radius:12px;margin-top:10px}
+#content .accountName,#content .txTitle,#content .txInfo,.vTop h1,.aqBox,.txAccountNames,.psName,.psRow span,.psRow small,.rpHead,.rpLabel,.rpItem .rpNote,.rpItem b,.jFoldTitle,.vScopeChip,.vTerms,.vDay,.ps .psHint,.ps .psCheck,.vPlanIntro,.sortItem,#modal input:is([type=text],[name=name],[type=search],#txTags,#txDesc,#txPayee),#modal textarea{font-variant-numeric:proportional-nums}
+#modal .ps input[inputmode=decimal],#modal input[inputmode=numeric],#psPreview .psLine b,.vArrival b,.jFigure b,.vBalance strong,.accountMoney,.txMoney{font-variant-numeric:tabular-nums}
+.vBadges{display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center}
+.vBadge{display:inline-flex;align-items:center;justify-content:center;min-height:18px;font-size:11px;line-height:1.35;font-weight:550;letter-spacing:0;border-radius:5px;padding:2px 6px;white-space:nowrap}
+#content .vBadge.vMet,#modal .vBadge.vMet{background:var(--earned-bg);color:var(--earned)}
+#content .vBadge.vDue,#modal .vBadge.vDue{background:var(--pending-bg);color:var(--pending)}
+#content .vBadge.vFree,#modal .vBadge.vFree{background:var(--room-bg);color:var(--room)}
+#content .vBadge.vPaused,#modal .vBadge.vPaused{background:var(--idle-bg);color:var(--idle)}
+:is(#content,#modal) .rpLine strong.vBadge{font-size:13px;line-height:1.35;padding:2px 7px;max-width:100%;font-weight:580;border-radius:6px}
+.rpLine>.rpFlex{flex-wrap:wrap;row-gap:5px}
+.rpLine>.rpFlex .rpLabel{flex:1 1 75px}
+.rpLine>.rpFlex strong.vBadge{margin-left:auto}
+.jFoldCard.archivedRewardCard>summary .jFoldRight,.archivedRewardCard .jFoldMeta{display:inline-flex;align-items:center}
+#content .card.jFoldCard.archivedRewardCard>summary{min-height:52px;padding:11px 16px!important}
+#content .accountRow .accountName{font-size:15px;font-weight:550;line-height:1.35}
+#content .txRow .txTitle{font-size:15px;font-weight:570;line-height:1.34}
+#content .txRow .txInfo{font-size:12px;line-height:1.4}
+@media(max-width:360px){
+ #content .accountRow .accountName,#content .txRow .txTitle{font-size:14px}
+ #content .vBalance .vFigures{gap:5px 9px}
+}
+@media(prefers-color-scheme:dark){
+ #content .vBalance,#modal #v41ThemeSample{background:linear-gradient(118deg,color-mix(in srgb,var(--cardColor,#5086c1) 19%,var(--panel)),color-mix(in srgb,var(--cardColor,#5086c1) 5%,var(--panel)))}
+}
+
+
+/* 交易查询：只对生效条件显示红点，未完成的日期单独提示 */
+#content .vScopeHint{padding:10px 13px;margin:0 0 12px;background:var(--panel);color:var(--muted);font-size:13px;line-height:1.5;border:0;border-radius:12px;overflow-wrap:anywhere}
+#vJumpScope:not(:empty){display:block;overflow-wrap:anywhere}
+#vJumpScope:empty{display:none}
+#content .vJump>span{min-width:0}
+#vApplied{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:-6px 2px 10px;line-height:1.4}
+#vApplied button{font-size:13px;min-height:32px;padding:3px 1px;background:none;border:0;text-align:left;max-width:100%;overflow-wrap:anywhere}
+#vApplied .vScopeChip{color:var(--blue);display:flex;align-items:center;gap:4px}
+#vApplied .vScopeChip i{flex:none}
+#vApplied .vTerms{color:var(--detail);flex:1 1 52%}
+#vApplied .vTerms>span{display:block}
+#vApplied .vClear{color:var(--blue);margin-left:auto;flex:none;min-width:38px;justify-content:center}
+#content .vDateWarning{font-size:13px;color:var(--pending);line-height:1.45}
+#vDateIssue{margin-top:7px}
+#content #advancedFields{border:none;padding:3px 14px 0;background:var(--panel);border-radius:var(--radius)}
+#advancedFields .advDetails{margin:0;padding:0;border-radius:0;border-width:1px 0 0;border-style:solid;border-color:var(--line);background:none}
+#advancedFields .advDetails>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;padding:12px 4px 12px 0;min-height:46px;color:var(--ink);font-size:14px;line-height:1.45;font-weight:500}
+#advancedFields .advDetails>summary:after,#modal #psEntry details.psFold>summary:after{
+ content:"";display:inline-block;width:8px;height:8px;box-sizing:border-box;flex:none;border:solid var(--sub);border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin:0 1px 4px 5px
+}
+#advancedFields .advDetails[open]>summary:after,#modal #psEntry details.psFold[open]>summary:after{transform:rotate(225deg);margin-bottom:-3px}
+#advancedFields .advOptions,#advancedFields .aqMulti{padding:0 0 12px}
+#advancedFields .advOptions>div:first-child{position:sticky;top:0;background:var(--panel);z-index:1}
+#advancedFields .advRow>div,#advancedFields .advRow .field{width:100%;min-width:0;max-width:100%}
+#advancedFields .advCheck{color:var(--ink);min-height:40px;font-size:14px}
+#advancedFields .advCheck:has(input:checked){color:var(--blue)}
+#advancedFields .smallHint{font-size:12px;color:var(--muted);margin:9px 0 12px;line-height:1.5}
+#content .vOptions .ledgerToolbar button.field{background:var(--panel)!important;color:var(--ink)!important}
+#content .vOptions #aqLedgerName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#content .vOptions .ledgerToolbar select{width:100%;min-width:0;max-width:100%}
+#content .vOptions .ledgerToolbar{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#content .vOptions .ledgerToolbar>[data-act=toGlobalSearch]{grid-column:1/-1}
+#modalBody .aqBox.aqScope{background:none;padding:0}
+#modalBody .aqScope .vScopeRows,#modalBody .aqScope .aqWhole,#modalBody .aqList,#modalBody .aqBox .txAccountPickerResults,#advancedFields .aqBox .aqScroll{border-radius:13px}
+#modalBody .aqScope .vScopeRows{overflow:hidden;background:var(--panel);isolation:isolate}
+#modalBody .aqScope .txAccountPickerResults{margin-top:10px}
+#modalBody .aqScope .aqGroup .txAccountPickerGroup{background:var(--page);padding:5px 5px 4px;min-height:40px}
+#modalBody .aqScope .vScopeRows>.txAccountPickerRow{border:0;border-radius:0;margin:0;padding:12px 14px}
+#modalBody .aqScope .vScopeRows>.txAccountPickerRow:not([hidden])~.txAccountPickerRow:not([hidden]){border-top:1px solid var(--line)}
+#modalBody .aqScope .aqWhole{padding:12px 14px;border:0;margin:0}
+#modalBody .aqBox.aqList{overflow:hidden;background:var(--panel)}
+#modalBody .aqBox .aqScroll,#advancedFields .aqBox .aqOption,#advancedFields .aqBox .aqScroll{background:var(--panel);border-color:var(--line);color:var(--ink)}
+#modalBody .aqBox .aqOption small,#advancedFields .aqOption small,#advancedFields .aqHead small{color:var(--muted)}
+#advancedFields .aqBox .aqOption:has(input:checked){color:var(--blue)}
+#advancedFields .aqBox .aqTools,#advancedFields .aqBox .aqCount{color:var(--muted)}
+.aqBox .aqTools button,#modal .aqAllGroup{color:var(--blue)}
+#modalBody .aqBox .aqQuery,#advancedFields .aqBox .aqQuery{color:var(--ink)!important}
+#modalBody .aqBox .aqQuery::placeholder,#advancedFields .aqBox .aqQuery::placeholder{color:var(--muted)}
+
+
+/* POS：账户及交易信息都用正文色，字段名比说明文字深一级。 */
+#modal #psEntry #rwBrief{margin:6px 0 11px;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+#modal #psEntry #rwBankInfo{background:none;border-top:1px solid var(--line)}
+#modal #psEntry #rwBankInfo[open]{padding-bottom:11px}
+#modal #psEntry details.psFold:is(.vSolo,#rwBankInfo)>summary{padding:14px 1px 14px 0;font-weight:550;font-size:15px;line-height:1.35;min-height:48px;color:var(--ink)}
+#modal #psEntry details.psFold:is(.vSolo,#rwBankInfo)>summary span{min-width:0;color:var(--muted);font-size:12px;font-weight:450;max-width:73%;font-variant-numeric:proportional-nums}
+#modal #psEntry #rwBankInfo[open] label{font-size:13px;color:var(--detail)}
+#modal #psEntry #rwBankInfo[open] .field,#modal #psEntry #rwBankInfo[open] .aqTrigger{font-size:16px}
+#modal #psEntry #rwBankInfo[open] .psHint{margin:7px 0 1px}
+#modal #psEntry #rwExisting{border-radius:0;border-top:1px solid var(--line);background:transparent;color:var(--detail);padding:7px 0;gap:9px;overflow-wrap:anywhere}
+#modal #psEntry #rwBack[readonly]{background:none!important;color:var(--ink)!important}
+#modal #psEntry .vTags{align-items:center}
+#modal #psEntry .vTags>div{min-width:0}
+#modal #psEntry .vTags #txTags{font-size:16px;line-height:1.35;padding:8px 0;width:100%;text-align:left}
+#modal #psPreview>.psHint:last-child{margin:10px 0 0;line-height:1.48;color:var(--muted);overflow-wrap:anywhere}
+#modal .ps .psLine>span,#content .psLine>span,#modal #psPreview .psFigures small,#modal #psPreview .vArrival>span,#modal .jPosInfo .psLine>span,#content .jPosInfo .psLine>span,#content .jPosInfo .jLines>summary,#modal .jPosInfo .jLines>summary{color:var(--detail)}
+#modal #psPreview .psFigures b:not(.psIn,.psOut,.vNeutral),#modal :is(.ps,.jPosInfo) .psLine>b:not(.psIn,.psOut,.vNeutral),#content .jPosInfo .psLine>b:not(.psIn,.psOut,.vNeutral){color:var(--ink)}
+#modal .jPosInfo .psLine,#content .jPosInfo .psLine{border-color:var(--line)}
+#modal .jPosInfo .psRow[data-act=rwShow] b{color:var(--red);font-variant-numeric:tabular-nums}
+#modal .ps .psCheck,#modal .ps .jPlanIntro,#modal .sortGroupContainer,#modal .sortAccountList{color:var(--ink);background:var(--panel);border-color:var(--line)}
+#modal .ps .psCheck>span,#modal .ps .jPlanIntro strong{color:var(--ink)}
+#modal .ps .jPlanIntro small{color:var(--muted)}
+#modal .ps .psCheck:has(input:checked){background:var(--tint);border-color:var(--tint)}
+#modal .sortGroupContainer .sortItem{color:var(--ink);border-color:var(--line);background:var(--panel)}
+#modal .sortGroupContainer>.sortItem{background:var(--pill)}
+#modal .sortGroupContainer .sortItem.sortOver{background:var(--tint)}
+#modal .sortGroupContainer .sortArrows button{background:var(--panel);color:var(--blue);border-color:var(--line)}
+#modal .sortItem :is(small,.subtle){color:var(--muted)}
+@media(max-width:360px){
+ #modal #psEntry details.psFold#rwBankInfo>summary span{max-width:68%;white-space:normal;text-align:right;overflow-wrap:anywhere}
+}
+
+#modalBody .vSortHint{font-size:13px;line-height:1.55;color:var(--muted);margin:2px 4px 12px}
+#modalBody .sortItem .sortGrab .dragDots{display:none}
+#modalBody .sortItem .sortGrab{color:var(--muted)}
+#modalBody .sortItem .accountIcon:not(:has(img)){background:var(--cardColor);color:white;border-radius:8px}
+#modalBody .sortItem .accountIcon svg{color:inherit;stroke:currentColor}
+#modal #psEntry .psFold>summary:not(:has(span)):after{margin-left:auto}
+#modal #psEntry .psFold.jLines>summary span,#modal .ps .psRow small,#modal .ps .psHint{color:var(--muted)}
+#modal #psEntry .psFold.jLines>summary{font-size:14px;font-weight:510}
+#modal .ps .psRow>span,.ps .psRow strong,.ps .psRow small,#modal .jPlanIntro,.ps input[type=search],.aqBox .txPickMain{font-variant-numeric:proportional-nums}
+#modal .vFormGroup .jMultiple input{font-variant-numeric:tabular-nums}
+#content .ledgerTotal b.vNeutral{color:var(--muted)!important}
 
 
 </style></head><body>
@@ -2030,7 +2179,7 @@ function renderCurrencyGroups(currency,accounts,ignoreCurrency=false){
   });
   const subtotalStr = hasMissingRate ? '汇率未齐' : fmt(subtotalCents, 'CNY');
   
-  const subtotalColor = subtotalCents > 0 ? '#d94b4b' : subtotalCents < 0 ? '#269b62' : '#1d2330';
+  const subtotalTone=vAmountClass(hasMissingRate?0:subtotalCents);
   return `<div class="groupBlock" >
   <button class="groupHeader" data-act="toggleGroup" data-id="${E(key)}" aria-expanded="${!collapsed}" style=" width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: #eaf0fa; border: 1px solid #dfe7f1; border-radius: 15px; padding: 13px 15px; color: #34435b;">
     <span class="chevron"></span>
@@ -2038,7 +2187,7 @@ function renderCurrencyGroups(currency,accounts,ignoreCurrency=false){
       <b style="font-size: 14px; display: block;">${E(printableGroup(group))}</b>
       <small style="display: block; color: #7d8da0; font-size: 11px; margin-top: 4px;">${list.length}个账户${accountSearch?' · 匹配结果':''}</small>
     </div>
-    <span class="groupMoney" style="font-size: 14px; font-weight: 720; white-space: nowrap; color: ${subtotalColor};">${subtotalStr}</span>
+    <span class="groupMoney ${subtotalTone}">${subtotalStr}</span>
   </button>
   ${collapsed?'':`<div class="card" style="margin-top: 0 !important;">${sortedAccounts(list).map(accountRow).join('')}</div>`}
 </div>`
@@ -2050,7 +2199,7 @@ async function reorderAccount(id,target,direction=0){const a=account(id);if(!a)r
 function sortRow(item,kind,currency,group=''){
  const uidv=kind==='group'?group:item.id, label=kind==='group'?printableGroup(group):item.name;
  const groupId=groupKey(currency,group),itemKey=kind==='group'?groupId:item.id;
- return `<div class="sortItem ${kind==='group'?'sortGroup':'sortAccount'}" data-sort-item="${kind}" data-sort-currency="${E(currency)}" data-sort-group="${E(group)}" data-sort-key="${E(itemKey)}"><div class="sortGrab" role="button" tabindex="0" aria-label="拖动${E(label)}排序" data-sort-handle="1">${ic('list')}<span class="dragDots">⋮⋮</span></div>${kind==='group'?`<b class="sortItemLabel">${E(label)}</b>`:`<span class="accountIcon ${colors(item.id)}" style="width:32px;height:32px;font-size:14px">${accountIconContent(item)}</span><span class="sortItemLabel">${E(label)}</span>`}<div class="sortArrows"><button type="button" class="sortArrow" data-act="sortMove" data-id="${E(itemKey)}" data-kind="${kind}" data-dir="-1" aria-label="上移">↑</button><button type="button" class="sortArrow" data-act="sortMove" data-id="${E(itemKey)}" data-kind="${kind}" data-dir="1" aria-label="下移">↓</button></div></div>`
+ return `<div class="sortItem ${kind==='group'?'sortGroup':'sortAccount'}" data-sort-item="${kind}" data-sort-currency="${E(currency)}" data-sort-group="${E(group)}" data-sort-key="${E(itemKey)}"><div class="sortGrab" role="button" tabindex="0" aria-label="拖动${E(label)}排序" data-sort-handle="1">${ic('list')}<span class="dragDots">⋮⋮</span></div>${kind==='group'?`<b class="sortItemLabel">${E(label)}</b>`:`<span class="accountIcon ${colors(item.id)}" style="--cardColor:${v41ThemeBase(item)};width:32px;height:32px;font-size:14px">${accountIconContent(item)}</span><span class="sortItemLabel">${E(label)}</span>`}<div class="sortArrows"><button type="button" class="sortArrow" data-act="sortMove" data-id="${E(itemKey)}" data-kind="${kind}" data-dir="-1" aria-label="上移">↑</button><button type="button" class="sortArrow" data-act="sortMove" data-id="${E(itemKey)}" data-kind="${kind}" data-dir="1" aria-label="下移">↓</button></div></div>`
 }
 function renderSortBody(){
   const node=$('modalBody');if(!node||editKind!=='sortAccounts')return;
@@ -2077,7 +2226,7 @@ function renderSortBody(){
     </div>`;
   };
 
-  let html = `<div class="notice blueTint">按住左侧「⋮⋮」上下拖动。账户按你的自定义分组展示，不再按币种切分。</div>`;
+  let html = `<div class="vSortHint">按住左侧手柄拖动，也可以用右侧箭头调整顺序。</div>`;
   
   groups.forEach(g => {
     html += renderGroupBlock(g.id, g.name, groupedAccounts.get(g.id)||[]);
@@ -2095,49 +2244,39 @@ document.addEventListener('pointermove',e=>{if(!dragSorter||dragSorter.pointerId
 document.addEventListener('pointerup',async e=>{if(!dragSorter||dragSorter.pointerId!==e.pointerId)return;const d=dragSorter;dragSorter=null;d.hover?.classList.remove('sortOver');d.from.classList.remove('sortDragging');d.ghost.remove();if(!d.hover)return;try{if(d.from.dataset.sortItem==='group')await reorderGroup(d.from.dataset.sortCurrency,d.from.dataset.sortGroup,d.hover.dataset.sortGroup);else await reorderAccount(d.from.dataset.sortKey,d.hover.dataset.sortKey)}catch(err){jAlert('保存排序失败：'+err.message)} });
 document.addEventListener('pointercancel',()=>{if(!dragSorter)return;dragSorter.hover?.classList.remove('sortOver');dragSorter.from.classList.remove('sortDragging');dragSorter.ghost.remove();dragSorter=null});
 
-function accountRow(a){
-  let b=balance(a.id),p=poolById(a.poolId);
-  
-  // 找出该账户所有生效中的规则
-  const activeRules = a.archived ? [] : (state.rewardRules||[]).filter(r=>!r.archived&&r.targetType!=='quota'&&r.accountId===a.id&&rewardRuleInPeriod(r));
-  const hasReward = activeRules.length > 0;
-  let isAchieved = false;
-if (hasReward) {
-  isAchieved = true; // 假设全部达成
-  for (const r of activeRules) {
-    const period = getPeriodRange(r);
-        const periodRule={
-  ...r,
-  startDate:period.start,
-  endDate:period.end
-};
-
-if(!rewardRuleAchieved(periodRule)){
-      isAchieved=false;
-      break;
-    } // 只要有一个没达标，就是 false
-  }
+// 金额的收支方向、账户主题和消费奖励分别表达。
+function vAmountClass(value){
+ return value>0?'vIncome':value<0?'vExpense':'vNeutral'
 }
-  
-  let bgStyle = '';
-  let rewardTag = '';
-  
-  if (hasReward) {
-    if (isAchieved) {
-      bgStyle = 'background:#e8f8f0;'; // 极浅的绿色底
-      rewardTag = `<span style="display:inline-block;white-space:nowrap;flex-shrink:0;font-size:10px;background:#10b981;color:#fff;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;font-weight:600;line-height:1.2">已达成</span>`;
-    } else {
-      bgStyle = 'background:#fffbf5;'; // 极浅的橙色底
-      rewardTag = `<span style="display:inline-block;white-space:nowrap;flex-shrink:0;font-size:10px;background:#ff8c00;color:#fff;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;font-weight:600;line-height:1.2">进行中</span>`;
-    }
+function vAccountBadges(a){
+ if(a.archived)return '';
+ let hasGoal=false,achieved=true,quota=false,open=false,locked=false;
+ for(const rule of state.rewardRules||[]){
+  if(rule.archived||rule.accountId!==a.id||!rewardRuleInPeriod(rule))continue;
+  const p=getPeriodRange(rule),r={...rule,startDate:p.start,endDate:p.end};
+  if(r.targetType!=='quota'){
+   hasGoal=true;
+   if(achieved)achieved=rewardRuleAchieved(r);
+  }else if(!open){
+   quota=true;
+   const stats=createRewardStatsResolver(r);
+   if(stats.gate&&!stats.gate.met)locked=true;
+   else if(r.targets.some(t=>!rewardTargetMet(stats(t),t)))open=true
   }
-  
+ }
+ if(!hasGoal&&!quota)return '';
+ const goal=hasGoal?(achieved?'<span class="vBadge vMet">已达标</span>':'<span class="vBadge vDue">未达标</span>'):'';
+ const room=quota?(open?'<span class="vBadge vFree">额度可用</span>':locked?'<span class="vBadge vDue">额度待解锁</span>':'<span class="vBadge vMet">已用完</span>'):'';
+ return '<span class="vBadges">'+goal+room+'</span>'
+}
+function accountRow(a){
+ const b=balance(a.id),rewardTag=vAccountBadges(a);
   return `<button class="accountRow" data-act="openAccount" data-id="${E(a.id)}" ><span class="accountIcon ${colors(a.id)}" style="--cardColor:${v41ThemeBase(a)};box-shadow:0 2px 10px ${v41HexRGBA(v41ThemeBase(a),.18)}">${accountIconContent(a)}</span><span style="min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;">
   <span class="accountName" style="min-width:0;max-width:100%;overflow-wrap:anywhere;">
     ${E(a.name)}
   </span>
-  ${rewardTag.replace('margin-left:6px;', 'margin-left:0;')}
-</span><span class="accountMoney" style="color:${b<0?'#269b62':b>0?'#d94b4b':'#6e7785'}">${fmt(b,a.currency)}</span><span class="arrow">›</span></button>`
+  ${rewardTag}
+</span><span class="accountMoney ${vAmountClass(b)}">${fmt(b,a.currency)}</span><span class="arrow">›</span></button>`
 }
 
 // 所有入口使用同一种匹配方式，候选范围由各业务表单决定。
@@ -2252,7 +2391,7 @@ function aqScope(kind){
  const selected=report?v39ReportAccount:filter.accounts.length===1?filter.accounts[0]:null;
  const rows=aqGroups(sortedAccounts(state.accounts)).map(g=>{
   const group=g.id?`<button type="button" class="aqAllGroup" data-act="${act}" data-id="group:${E(g.id)}" aria-label="选择整个分组${E(g.name)}">选整组（${g.items.length}）</button>`:'';
-  return `<div class="aqGroup"><div class="txAccountPickerGroup aqHead"><span>${E(g.name)}</span>${group}</div>${g.items.map(a=>aqRow(a,act,a.id,a.id===selected)).join('')}</div>`
+  return `<div class="aqGroup"><div class="txAccountPickerGroup aqHead"><span>${E(g.name)}</span>${group}</div><div class="vScopeRows">${g.items.map(a=>aqRow(a,act,a.id,a.id===selected)).join('')}</div></div>`
  }).join('');
  modal(report?'报表账户范围':'选择账户',`<div class="aqBox aqScope">${aqInput('搜索账户或分组',report?'reportAccountSearchInput':'ledgerAccountSearchInput')}<div class="txAccountPickerResults" ${report?'':'id="ledgerAccountPickerResults"'}><button type="button" class="txAccountPickerRow aqWhole" data-act="${act}" data-id="">全部账户</button>${rows}${aqNone()}</div></div>`, '<button class="btn" data-act="closeModal">取消</button>')
 }
@@ -2394,7 +2533,7 @@ function accountListsHtml(){
 function refreshAccountSearch(){let node=$('accountsBody');if(page==='accounts'&&!accountDetail&&node){node.innerHTML=accountListsHtml();vFit()}}
 function renderAccounts(){
  const w=wealthSummary();
- const hero=`<div class="hero wealthHero"><button class="wealthTop" data-act="wealthDetail" data-id="net"><div class="eyebrow">净资产<span class="vUnit">折合人民币</span></div><div class="mainNumber" style="color:${w.net>0?'#d94b4b':w.net<0?'#269b62':'#1d2330'}">${w.complete?fmt(w.net,'CNY'):'—'}</div></button><div class="wealthStats"><button class="wealthMetric" data-act="wealthDetail" data-id="asset"><small>总资产</small><strong>${w.complete?fmt(w.assets,'CNY'):'—'}</strong></button><button class="wealthMetric liability" data-act="wealthDetail" data-id="liability"><small>总负债</small><strong>${w.complete?fmt(w.liabilities,'CNY'):'—'}</strong></button></div>${w.missing.length?`<div class="wealthNotice">未设置 ${E(w.missing.join('、'))} 对人民币汇率，暂不显示不完整的总额。可在「设置 → 管理报表汇率」补充。</div>`:''}</div>`;
+ const hero=`<div class="hero wealthHero"><button class="wealthTop" data-act="wealthDetail" data-id="net"><div class="eyebrow">净资产<span class="vUnit">折合人民币</span></div><div class="mainNumber ${vAmountClass(w.complete?w.net:0)}">${w.complete?fmt(w.net,'CNY'):'—'}</div></button><div class="wealthStats"><button class="wealthMetric" data-act="wealthDetail" data-id="asset"><small>总资产</small><strong class="${vAmountClass(w.complete?w.assets:0)}">${w.complete?fmt(w.assets,'CNY'):'—'}</strong></button><button class="wealthMetric liability" data-act="wealthDetail" data-id="liability"><small>总负债</small><strong class="${vAmountClass(w.complete?-w.liabilities:0)}">${w.complete?fmt(w.liabilities,'CNY'):'—'}</strong></button></div>${w.missing.length?`<div class="wealthNotice">未设置 ${E(w.missing.join('、'))} 对人民币汇率，暂不显示不完整的总额。可在「设置 → 管理报表汇率」补充。</div>`:''}</div>`;
  const pools=(state.creditPools||[]).length?`<details class="vPools card" data-keep="pools"><summary>共享信用额度<span>${state.creditPools.length}个额度池</span></summary><div class="stack">${state.creditPools.map(p=>`<button class="poolCard" data-act="viewPoolCards" data-id="${E(p.id)}"><div><b>${E(p.name)}</b><small>${E(p.currency)} · ${state.accounts.filter(a=>a.poolId===p.id).length}张卡</small></div><div class="poolRight"><b>${fmt(p.limit-poolUsed(p),p.currency)}</b><small>总额 ${fmt(p.limit,p.currency)}</small></div></button>`).join('')}</div><button class="vText" data-act="uiSet" data-id="pool">管理额度池</button></details>`:'';
  const groupBar=`<div class="accountSearch vSearch"><span>${ic("search")}</span><input id="accountSearchQ" type="search" autocomplete="off" placeholder="搜索账户" value="${E(accountSearch)}" aria-label="搜索账户"></div>`;
  return `${storage==='unavailable'?'<div class="notice">当前浏览器无法持久保存数据。请用正常浏览器或 HTTPS 安装 PWA 后再导入账本。</div>':''}${vTitle("账户",vIconBtn("uiAccounts","more","账户管理"))}${hero}${state.accounts.length?groupBar:""}<div class="vShelf">${rewardPins()}${pools}</div>${!state.accounts.length?vEmpty():""}<div id="accountsBody" ${!state.accounts.length?"hidden":""}>${accountListsHtml()}</div><div class="pageFoot">账本仅存本机，请定期导出完整备份。</div>`
@@ -3919,7 +4058,7 @@ const bodyHtml=`
 `;
 
 if(isArchived){
-  return jFold(r.name,'已归档',bodyHtml,'archivedRewardCard');
+  return jFold(r.name,'<span class="vBadge vPaused">已归档</span>',bodyHtml,'archivedRewardCard');
 }
 
 return `
@@ -3996,7 +4135,64 @@ const txSearchType=x=>x.type.startsWith('transfer')?'transfer':x.type;
 function dateMatch(day,p){return p.op==='exact'?day===p.a:p.op==='after'?day>p.a:p.op==='before'?day<p.a:p.op==='range'?day>=p.a&&day<=p.b:true}
 function txCategories(x){return [x.category,...(x.splits||[]).map(s=>s.category)].filter(Boolean)}
 function matchesSelectedCategory(x,selected){return txCategories(x).some(cat=>selected.some(v=>cat===v||cat.startsWith(v+'/')||cat.startsWith(v+' → ')||cat.startsWith(v+'>')))}
-function filtered(){const f=filter;const quick=parseQuick(f.q);const threshold=Number(f.amountValue);const advCents=f.amountOp!=='any'&&f.amountValue!==''&&Number.isFinite(threshold)&&threshold>=0?Math.round(threshold*100):null;
+// 整个流水页共用已生效的条件。尚未填写完成的日期仅用于提示。
+function vCriteria(f){
+ const op=f.dateOp,a=toDateToken(f.dateStart),b=toDateToken(f.dateEnd);
+ let date=null,issue='',when='';
+ if(op&&op!=='any'){
+  if(op==='range'&&(!a||!b))issue=!a&&!b?'请填写起止日期':!a?'请补充开始日期':'请补充结束日期';
+  else if(!a)issue='请选择日期';
+  else if(op==='range'&&a>b)issue='结束日期不能早于开始日期';
+  else{
+   date={op,a,b};
+   when=op==='range'?a+'至'+b:op==='before'?a+'之前':op==='after'?a+'之后':a
+  }
+ }
+ const amt=Number(f.amountValue);
+ const cents=f.amountOp&&f.amountOp!=='any'&&f.amountValue!==''&&Number.isFinite(amt)&&amt>=0?Math.round(amt*100):null;
+ return {date,when,cents,issue:issue?issue+'，日期条件暂未生效':''}
+}
+function vFilterState(){
+ const button=document.querySelector('#content [data-act="uiOptions"]'),host=$('vApplied');
+ if(!button||!host)return;
+ const f=filter,{date,when,issue,cents}=vCriteria(f);
+ const scope=!ledgerScope&&f.accounts.length;
+ const keys=[['tags','标签'],['omit','排除标签'],['categories','分类'],['payees','交易对方']];
+ const active=!!(scope||f.q.trim()||f.month||f.types.length||f.jumpLabel||f.payeeExact||date||cents!==null||keys.some(([k])=>f[k]?.length));
+ button.classList.toggle('vFiltered',active);
+ button.setAttribute('aria-label',active?'筛选与排序，已应用筛选':'筛选与排序');
+ const note=$('vDateIssue');
+ if(note){note.textContent=issue;note.hidden=!issue}
+ const jump=$('vJumpPeriod');
+ if(jump)jump.textContent=when||'不限日期';
+ const scopeHint=$('vJumpScope');
+ if(scopeHint)scopeHint.textContent=scope?(scope===1?aName(f.accounts[0]):'已选'+scope+'个账户'):'';
+ const list=[];
+ if(scope&&!f.jumpLabel&&button.getAttribute('aria-expanded')==='false'){
+  const label=scope===1?aName(f.accounts[0]):'已选'+scope+'个账户';
+  list.push('<button class="vScopeChip" type="button" data-act="openLedgerAccountPicker">'+E(label)+'<i class="vRight"></i></button>')
+ }
+ if(!f.advanced){
+  const parts=[];
+  if(f.month)parts.push(f.month);
+  if(when&&!f.jumpLabel)parts.push(when);
+  if(cents!==null)parts.push('金额'+({gt:'>',lt:'<',eq:'=',approx:'≈'}[f.amountOp]||'')+f.amountValue);
+  if(f.types.length>1)parts.push(f.types.map(t=>txTypes.find(x=>x[0]===t)?.[1]||t).join('、'));
+  for(const [k,label] of keys){
+   const a=f[k]||[];
+   if(a.length)parts.push(label+' '+(a.length>2?a[0]+'等'+a.length+'项':a.join('、')))
+  }
+  if(parts.length||issue)list.push('<button type="button" data-act="toggleAdvanced" class="vTerms"><span>'+E(parts.join(' · '))+'</span>'+(issue?'<span class="vDateWarning">'+E(issue)+'</span>':'')+'</button>')
+ }
+ const shown=list.length>0;
+ if(shown)list.push('<button type="button" class="vText vClear" data-act="resetSearch">清除</button>');
+ host.hidden=!shown;
+ const html=list.join('');
+ if(host._vApplied!==html){host.innerHTML=html;host._vApplied=html}
+}
+
+function filtered(){const f=filter;const quick=parseQuick(f.q);
+  const {date:activeDate,cents:advCents}=vCriteria(f);
   const matchPOS=f.jSign?jPosFilter(f):null;
   return state.transactions.filter(x=>{
   if(matchPOS&&!matchPOS(x))return false;
@@ -4026,7 +4222,7 @@ if(f.payees.length && !f.payees.includes(x.payee)) return false;
   if(f.month&&!x.date.startsWith(f.month))return false;
   const value=txSearchAmount(x);
   if(advCents!==null&&!compareAmount(value,f.amountOp,advCents))return false;
-  if(f.dateOp!=='any'){let start=toDateToken(f.dateStart),end=toDateToken(f.dateEnd);if(!start)return false;if(f.dateOp==='range'&&!end)return false;if(!dateMatch(x.date,{op:f.dateOp,a:start,b:end}))return false}
+  if(activeDate&&!dateMatch(x.date,activeDate))return false;
   for(const a of quick.amount){if(a.op==='gte'?(value<a.val):a.op==='lte'?(value>a.val):!compareAmount(value,a.op,a.val))return false}
   for(const date of quick.dates)if(!dateMatch(x.date,date))return false;
   const str=[x.description,x.note,x.payee,x.category,tagsText(x),...(x.splits||[]).map(v=>v.category)].filter(Boolean).join(' ').toLocaleLowerCase();
@@ -4238,7 +4434,7 @@ if(missing.length)return missingFxNotice(missing);
   
   if(v.count===0)return '<div class="notice blueTint">当前筛选没有匹配交易，合计为零。</div>';
   const net=v.income-v.expense+v.refund;
-  const cell=(label,value,cls='')=>`<div class="ledgerTotal"><small>${label}</small><b class="${cls}">${fmt(value,'CNY',true)}</b></div>`;
+  const cell=(label,value,cls='')=>`<div class="ledgerTotal"><small>${label}</small><b class="${cls} ${vAmountClass(value)}">${fmt(value,'CNY',true)}</b></div>`;
   
   return `<section><h3>CNY 折算 · ${v.count}笔</h3><div class="ledgerTotalGrid">${cell('收入合计',v.income,'plus')}${cell('支出合计',-v.expense,'minus')}${cell('退款合计',v.refund,'plus')}${cell('净收支（不含转账）',net,'net')}</div></section><p class="smallHint">汇总全部匹配交易，金额已统一按汇率折算为人民币；转账与余额调整不计入净收支。若选多账户，跨账户转账在结果中只计一笔。</p>`;
 }
@@ -4276,7 +4472,7 @@ function txSortAmountCny(x){
 }
 function selectorChecklist(which,list,selected,desc){
   return `<details class="advDetails">
-    <summary>${E(desc)}${selected.length?' · 已选 '+selected.length+' 项':''}</summary>
+    <summary>${E(desc)}${selected.length?' · 已选'+selected.length+'项':''}</summary>
     <div class="advOptions">
       <div style="margin-bottom:8px"><input type="text" class="field" placeholder="搜索${E(desc)}..." oninput="const v=this.value.toLowerCase(); Array.from(this.parentElement.nextElementSibling.querySelectorAll('.advCheck')).forEach(el=>{ if(el.textContent.toLowerCase().includes(v)) el.style.display='flex'; else el.style.display='none'; })"></div>
       <div>${list.map(([id,label])=>`<label class="advCheck"><input type="checkbox" data-filter-${which}="${E(id)}" ${selected.includes(id)?'checked':''}><span>${E(label)}</span></label>`).join('')||'<span class="smallHint">暂无可选项</span>'}</div>
@@ -4285,13 +4481,12 @@ function selectorChecklist(which,list,selected,desc){
 }
 function categoryFilterOptions(){const items=new Set(state.customCategories||[]);for(const x of state.transactions){if(x.category)items.add(x.category);for(const s of x.splits||[])if(s.category)items.add(s.category)}return [...items].sort((a,b)=>a.localeCompare(b,'zh-CN')).map(x=>[x,x])}
 function tagFilterOptions(){return [...new Set(state.transactions.flatMap(x=>x.tags||[]))].sort((a,b)=>a.localeCompare(b,'zh-CN')).map(x=>[x,x])}
-function advancedForm(){const f=filter;if(!f.advanced)return '<div class="advPanel" id="advancedFields" hidden></div>';const cat=categoryFilterOptions(),tags=tagFilterOptions();const payees = [...new Set(state.transactions.map(x=>x.payee).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN')).map(x=>[x,x]);return `<div class="advPanel" id="advancedFields" ${f.advanced?'':'hidden'}><div class="advRow"><div><label class="inputLabel">金额比较</label><select class="field" id="advAmountOp">${[['any','不限'],['gt','大于 >'],['lt','小于 <'],['eq','等于 ='],['approx','约等于 ~（±10%，至少1元）']].map(([v,t])=>`<option value="${v}" ${f.amountOp===v?'selected':''}>${t}</option>`).join('')}</select></div><div><label class="inputLabel">金额（按账户原币种）</label><input class="field" id="advAmountValue" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例如 100" value="${E(f.amountValue)}"></div></div><div class="advRow"><div><label class="inputLabel">日期条件</label><select class="field" id="advDateOp">${[['any','不限'],['exact','精确日期'],['after','此日期之后（不含当天）'],['before','此日期之前（不含当天）'],['range','日期范围（含首尾）']].map(([v,t])=>`<option value="${v}" ${f.dateOp===v?'selected':''}>${t}</option>`).join('')}</select></div><div><label class="inputLabel">日期</label><input class="field" id="advDateStart" type="date" value="${E(f.dateStart)}"></div></div><div id="advDateEndWrap" ${f.dateOp==='range'?'':'hidden'}><label class="inputLabel">结束日期（含当天）</label><input class="field" id="advDateEnd" type="date" value="${E(f.dateEnd)}"></div><p class="smallHint">高级金额、日期条件与搜索框内容同时生效；不同条件需全部满足。</p>${!ledgerScope?accountSelectorChecklist(f.accounts):''}${selectorChecklist('type',txTypes,f.types,'交易类型（可多选）')}${selectorChecklist('category',cat,f.categories,'分类（可多选）')}${selectorChecklist('payee',payees,f.payees,'交易对方（可多选）')}${selectorChecklist('tag',tags,f.tags,'标签（可多选）')}${selectorChecklist('omit',tags,f.omit||[],'排除标签（可多选）')}</div>`}
+function advancedForm(){const f=filter;if(!f.advanced)return '<div class="advPanel" id="advancedFields" hidden></div>';const cat=categoryFilterOptions(),tags=tagFilterOptions();const payees = [...new Set(state.transactions.map(x=>x.payee).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN')).map(x=>[x,x]);return `<div class="advPanel" id="advancedFields" ${f.advanced?'':'hidden'}><div class="advRow"><div><label class="inputLabel">金额比较</label><select class="field" id="advAmountOp">${[['any','不限'],['gt','大于 >'],['lt','小于 <'],['eq','等于 ='],['approx','约等于 ~（±10%，至少1元）']].map(([v,t])=>`<option value="${v}" ${f.amountOp===v?'selected':''}>${t}</option>`).join('')}</select></div><div><label class="inputLabel">金额（按账户原币种）</label><input class="field" id="advAmountValue" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例如 100" value="${E(f.amountValue)}"></div></div><div class="advRow"><div><label class="inputLabel">日期条件</label><select class="field" id="advDateOp">${[['any','不限'],['exact','精确日期'],['after','此日期之后（不含当天）'],['before','此日期之前（不含当天）'],['range','日期范围（含首尾）']].map(([v,t])=>`<option value="${v}" ${f.dateOp===v?'selected':''}>${t}</option>`).join('')}</select></div><div><label class="inputLabel">日期</label><input class="field" id="advDateStart" aria-label="筛选日期或开始日期" aria-describedby="vDateIssue" type="date" value="${E(f.dateStart)}"></div></div><div id="advDateEndWrap" ${f.dateOp==='range'?'':'hidden'}><label class="inputLabel">结束日期（含当天）</label><input class="field" id="advDateEnd" aria-label="结束日期" aria-describedby="vDateIssue" type="date" value="${E(f.dateEnd)}"></div><div id="vDateIssue" class="vDateWarning" role="status" hidden></div><p class="smallHint">同时满足搜索词和所有已选条件的交易才会显示。</p>${!ledgerScope?accountSelectorChecklist(f.accounts):''}${selectorChecklist('type',txTypes,f.types,'交易类型（可多选）')}${selectorChecklist('category',cat,f.categories,'分类（可多选）')}${selectorChecklist('payee',payees,f.payees,'交易对方（可多选）')}${selectorChecklist('tag',tags,f.tags,'标签（可多选）')}${selectorChecklist('omit',tags,f.omit||[],'排除标签（可多选）')}</div>`}
 function renderLedger(){const l=filtered(), f=filter,accountId=searchSelectedAccount(),isAccount=!!ledgerScope;
 const groupOptions=(state.accountGroups||[]).map(g=>`<option value="group:${E(g.id)}" ${f.accounts.length===1&&f.accounts[0]==='group:'+g.id?'selected':''}>分组：${E(g.name)}</option>`).join('');
 const accOptions=state.accounts.map(a=>`<option value="${E(a.id)}" ${f.accounts.length===1&&f.accounts[0]===a.id?'selected':''}>${E(a.name)}</option>`).join('');
 const options=groupOptions+accOptions;return `${isAccount?`<div class="backRow"><button class="linkStyle" data-act="backFromAccountSearch">${ic('left')} 返回 ${E(aName(ledgerScope))}</button><button class="btn tiny" data-act="toGlobalSearch">全部交易</button></div>`:''}${filter.jumpLabel ? `<div class="notice blueTint vJump" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-  <span><small>${E(filter.dateStart)}至${E(filter.dateEnd)}</small>
-    ${filter.accounts.length===1 && filter.accounts[0] !== 'group:' ? `<br><b>${E(aName(filter.accounts[0]))}</b>` : ''}
+  <span><small id="vJumpPeriod"></small><b id="vJumpScope"></b>
     ${filter.q && filter.jumpType ? `<br><b>${E(filter.q)}</b>` : ''}
 
   </span>
@@ -4299,7 +4494,7 @@ const options=groupOptions+accOptions;return `${isAccount?`<div class="backRow">
     ${(filter.accounts.length>0 || filter.q) && filter.jumpType ? `<button class="btn tiny soft" data-act="clearSubFilter">取消聚焦</button>` : ''}
     <button class="btn tiny" data-act="clearJumpFilter">全部流水</button>
   </div>
-</div>` : ''}<div class="sectionTitle jListTitle" style="margin-top:0"><h2>${isAccount?'账户交易搜索':'全部交易'}</h2><span class="subtle" id="ledgerCount">共${l.length}笔</span><button class="btn soft tiny" data-act="jExport">导出</button></div>${isAccount?`<div class="notice blueTint">当前仅搜索「${E(aName(ledgerScope))}」的交易；信用卡还款属于转账，不计收入。</div>`:''}<div class="toolbar ledgerToolbar" style="display:flex; flex-direction:column; gap:10px; margin-bottom:13px;">
+</div>` : ''}<div class="sectionTitle jListTitle" style="margin-top:0"><h2>${isAccount?'账户交易搜索':'全部交易'}</h2><span class="subtle" id="ledgerCount">共${l.length}笔</span><button class="btn soft tiny" data-act="jExport">导出</button></div>${isAccount?`<div class="notice blueTint vScopeHint">仅搜索「${E(aName(ledgerScope))}」${account(ledgerScope)?.kind==='credit'?'。信用卡还款计入转账。':''}</div>`:''}<div class="toolbar ledgerToolbar" style="display:flex; flex-direction:column; gap:10px; margin-bottom:13px;">
   <input class="sbox" type="search" id="searchQ" placeholder="搜索交易、商户、标签或金额" value="${E(f.q)}" autocomplete="off" style="width:100%; min-height:48px; margin-bottom:0;">
   
   ${isAccount?'':`
@@ -4318,7 +4513,7 @@ const options=groupOptions+accOptions;return `${isAccount?`<div class="backRow">
 </div><div class="searchQuickTypes" id="quickTypes">${[['','全部'],txTypes[1],txTypes[0],...txTypes.slice(2)].map(([v,label])=>`<button type="button" data-act="quickType" data-id="${v||'_all'}" class="quickType ${(!v&&!f.types.length)||(v&&f.types.length===1&&f.types[0]===v)?'on':''}">${label}</button>`).join('')}</div><div class="searchActions"><button class="btn tiny" data-act="toggleAdvanced" aria-expanded="${f.advanced}">高级筛选${f.advanced?' ▴':' ▾'}</button><button class="btn tiny" data-act="resetSearch">清除所有筛选</button><button class="btn tiny ${ledgerBatchMode?'blue':''}" data-act="toggleBatchMode">${ledgerBatchMode?'退出批量':'批量操作'}</button><span class="subtle">多关键词默认同时匹配</span></div>${ledgerBatchMode?`<div class="notice blueTint" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><span>已选择 <b>${selectedTxIds.length}</b>笔交易</span><button class="btn tiny blue" data-act="batchUpdateCategory">修改分类</button></div>`:''}${advancedForm()}<div class="notice blueTint vQueryHelp" style="margin:12px 0">快捷语法 <b>&gt;100</b>、<b>&lt;50</b>、<b>=75</b>、<b>~200</b>；<b>2026/11/15</b>、<b>&gt;2026/11/15</b>、<b>&lt;2026/11/15</b>、<b>2026/11/01-2026/11/15</b>。可输入「瑞幸 &gt;100 2026/11/01-2026/11/15」组合查询。</div><div class="ledgerTotals" id="ledgerTotals">${filter.jumpType ? renderDrilldownSummary(l, filter) : ledgerSummary(l)}</div><div class="card" id="ledgerResults">${l.length?vRows(l,accountId):'<div class="empty">没有找到匹配的交易记录</div>'}${l.length>500?'<div class="empty">只显示最新500笔，请使用搜索缩小范围。</div>':''}</div>`}
 function refreshFilterLabels(){const quick=$('quickTypes');if(quick)quick.querySelectorAll('button').forEach(btn=>{const ty=btn.dataset.id==='\u005fall'?'':btn.dataset.id;btn.classList.toggle('on',ty?filter.types.length===1&&filter.types[0]===ty:!filter.types.length)});
  const label=$('aqLedgerName');if(label)label.textContent=filter.accounts.length>1?'已选'+filter.accounts.length+'个账户':filter.accounts.length?aName(filter.accounts[0]):'全部账户';
- $('advancedFields')?.querySelectorAll('details.advDetails:not(.aqDetails)').forEach(d=>{let n=d.querySelectorAll('input:checked').length;const summary=d.querySelector('summary');if(summary){let original=summary.textContent.replace(/ · 已选 \d+ 项$/,'');summary.textContent=original+(n?' · 已选 '+n+' 项':'')}})
+ $('advancedFields')?.querySelectorAll('details.advDetails:not(.aqDetails)').forEach(d=>{let n=d.querySelectorAll('input:checked').length;const summary=d.querySelector('summary');if(summary){let original=summary.textContent.replace(/ · 已选\d+项$/,'');summary.textContent=original+(n?' · 已选'+n+'项':'')}})
 }
 
 let reportCurrency='CNY';
@@ -4366,7 +4561,7 @@ list.filter(x=>x.type==='expense').forEach(x=>{
 <div class="notice blueTint" style="margin-top:15px">银行返现按返现收入减去“银行返现”分类支出统计。POS切换只影响报表展示，月度和区间分别计算净额。立减优惠只计支付时的减免，退款按退款日期冲减支出。</div>`;
 }
 
-function renderSettings(){return `<div class="sectionTitle" style="margin-top:0"><h2>数据与设置</h2><span class="subtle">本地优先 · 无订阅</span></div><div class="stack">${psSettingsCard()}${rwSettingsCard()}${jBackupCard()}<div class="card settingsCard"><h3>MoneyWiz 数据迁移</h3><p>导入交易 CSV：自动匹配中文或英文字段，支持修改映射、预览、重复识别和无限创建账户。不会修改 MoneyWiz 原账本。附件和账单并不保证能通过 CSV 转移。</p><div class="settingsActions"><button class="btn" data-act="selectCsv">导入 MoneyWiz CSV</button><button class="btn" data-act="csvHelp">操作说明</button></div></div><div class="card settingsCard"><h3>分类图标与独立分类树</h3><p>收入与支出分别管理分类，内置图标和颜色设置。子分类可继承父分类图标；分类统计支持切换金额与交易笔数，历史交易按分类ID关联。</p><div class="settingsActions"><button class="btn" data-act="manageCategories">分类管理 / 图标与颜色</button></div></div><div class="card settingsCard"><h3>共享信用额度池</h3><p>同一币种的多张信用卡共享授信额度，各卡独立账单日、还款日和账单金额。</p><div class="settingsActions" style="margin-bottom:12px"><button class="btn" data-act="newPool">新建额度池</button></div><div class="stack">${(state.creditPools||[]).map(p=>`<button class="poolCard" data-act="editPool" data-id="${E(p.id)}"><div><b>${E(p.name)}</b><small>${E(p.currency)} · 额度 ${fmt(p.limit,p.currency)}</small></div><span style="font-size:12px;color:#929ca9;">编辑 ›</span></button>`).join('')}</div></div><div class="card settingsCard"><h3>多币种与汇率</h3><p>跨币种转账按实际转出与到账金额记录。报表折合人民币时采用你手动录入的汇率，不联网。</p><div class="settingsActions"><button class="btn" data-act="fxForm">管理报表汇率</button></div></div><div class="card settingsCard"><h3>完整备份与恢复</h3><p>JSON 文件包含账户、共享额度、交易、优惠、标签、附件和汇率。恢复会替换本应用现有账本。</p><div class="settingsActions"><button class="btn" data-act="backupJson">备份 JSON</button><button class="btn" data-act="restoreJson">恢复 JSON</button><button class="btn" data-act="exportCsv">导出交易 CSV</button></div></div><div class="card settingsCard"><h3>账户管理、独立分组及资产负债统计</h3><p>支持独立创建/拖动账户分组、批量移动账户和「贷款」账户类型。可在“编辑账户”中独立控制是否纳入资产负债统计，与首页隐藏互不影响。共 ${state.accounts.length}个账户、${state.transactions.length}笔交易。账户数量不限；关闭或删除主屏幕App可能丢失本地数据。</p><div class="settingsActions"><button class="btn" data-act="newAccount">新建账户</button><button class="btn" data-act="manageGroups">管理分组</button></div>${aqList(state.accounts.filter(a=>a.hidden).map(a=>`<button class="poolCard" ${aqRowTag(a)} data-act="editAccount" data-id="${E(a.id)}"><div><b>${E(a.name)}</b><small>已隐藏 · 点击编辑以恢复显示</small></div><span>编辑 ›</span></button>`).join(''),'搜索隐藏账户')}</div><div class="notice">⚠️ <b>数据安全：</b>数据只保存在当前浏览器或主屏幕 PWA 的 IndexedDB，不自动同步、不加密。请在真实迁移前完整备份 MoneyWiz，并定期导出 JSON 到独立、安全的位置。不要将私人账本文件放到公共网页托管目录。</div><div class="pageFoot">存储：${storage==='idb'?'IndexedDB':storage==='localStorage'?'localStorage 兼容模式':'无法持久保存'} · 简账 v4.11.0</div></div>`}
+function renderSettings(){return `<div class="sectionTitle" style="margin-top:0"><h2>数据与设置</h2><span class="subtle">本地优先 · 无订阅</span></div><div class="stack">${psSettingsCard()}${rwSettingsCard()}${jBackupCard()}<div class="card settingsCard"><h3>MoneyWiz 数据迁移</h3><p>导入交易 CSV：自动匹配中文或英文字段，支持修改映射、预览、重复识别和无限创建账户。不会修改 MoneyWiz 原账本。附件和账单并不保证能通过 CSV 转移。</p><div class="settingsActions"><button class="btn" data-act="selectCsv">导入 MoneyWiz CSV</button><button class="btn" data-act="csvHelp">操作说明</button></div></div><div class="card settingsCard"><h3>分类图标与独立分类树</h3><p>收入与支出分别管理分类，内置图标和颜色设置。子分类可继承父分类图标；分类统计支持切换金额与交易笔数，历史交易按分类ID关联。</p><div class="settingsActions"><button class="btn" data-act="manageCategories">分类管理 / 图标与颜色</button></div></div><div class="card settingsCard"><h3>共享信用额度池</h3><p>同一币种的多张信用卡共享授信额度，各卡独立账单日、还款日和账单金额。</p><div class="settingsActions" style="margin-bottom:12px"><button class="btn" data-act="newPool">新建额度池</button></div><div class="stack">${(state.creditPools||[]).map(p=>`<button class="poolCard" data-act="editPool" data-id="${E(p.id)}"><div><b>${E(p.name)}</b><small>${E(p.currency)} · 额度 ${fmt(p.limit,p.currency)}</small></div><span style="font-size:12px;color:#929ca9;">编辑 ›</span></button>`).join('')}</div></div><div class="card settingsCard"><h3>多币种与汇率</h3><p>跨币种转账按实际转出与到账金额记录。报表折合人民币时采用你手动录入的汇率，不联网。</p><div class="settingsActions"><button class="btn" data-act="fxForm">管理报表汇率</button></div></div><div class="card settingsCard"><h3>完整备份与恢复</h3><p>JSON 文件包含账户、共享额度、交易、优惠、标签、附件和汇率。恢复会替换本应用现有账本。</p><div class="settingsActions"><button class="btn" data-act="backupJson">备份 JSON</button><button class="btn" data-act="restoreJson">恢复 JSON</button><button class="btn" data-act="exportCsv">导出交易 CSV</button></div></div><div class="card settingsCard"><h3>账户管理、独立分组及资产负债统计</h3><p>支持独立创建/拖动账户分组、批量移动账户和「贷款」账户类型。可在“编辑账户”中独立控制是否纳入资产负债统计，与首页隐藏互不影响。共 ${state.accounts.length}个账户、${state.transactions.length}笔交易。账户数量不限；关闭或删除主屏幕App可能丢失本地数据。</p><div class="settingsActions"><button class="btn" data-act="newAccount">新建账户</button><button class="btn" data-act="manageGroups">管理分组</button></div>${aqList(state.accounts.filter(a=>a.hidden).map(a=>`<button class="poolCard" ${aqRowTag(a)} data-act="editAccount" data-id="${E(a.id)}"><div><b>${E(a.name)}</b><small>已隐藏 · 点击编辑以恢复显示</small></div><span>编辑 ›</span></button>`).join(''),'搜索隐藏账户')}</div><div class="notice">⚠️ <b>数据安全：</b>数据只保存在当前浏览器或主屏幕 PWA 的 IndexedDB，不自动同步、不加密。请在真实迁移前完整备份 MoneyWiz，并定期导出 JSON 到独立、安全的位置。不要将私人账本文件放到公共网页托管目录。</div><div class="pageFoot">存储：${storage==='idb'?'IndexedDB':storage==='localStorage'?'localStorage 兼容模式':'无法持久保存'} · 简账 v4.11.1</div></div>`}
 
 // Prefer the usual column count. Each row shares one font size, measured
 // against its real content boxes after the screen, font or account changes.
@@ -5321,7 +5516,7 @@ function rewardHistoryBlock(ruleId){
     const locked=gated&&(x.historyStats?.totalNet||0)<x.gateAmount;
     const status=locked?'未达前置门槛':quota?(x.ruleAchieved?'额度已用完':'额度未用完'):typeof x.ruleAchieved==='boolean'
       ?(x.ruleAchieved?'规则已达标':'规则未达标')
-      :(oldAchieved.length?'已达成 '+oldAchieved.join('、'):'未达标');
+      :(oldAchieved.length?'已达标 '+oldAchieved.join('、'):'未达标');
 
     const statusColor=typeof x.ruleAchieved==='boolean'
       ?(x.ruleAchieved?'#168a55':'#8794a7')
@@ -7262,7 +7457,7 @@ function showSuggestions(field){
 }
 async function compressImage(file){return await new Promise((resolve,reject)=>{let img=new Image();let url=URL.createObjectURL(file);img.onload=()=>{try{let ratio=Math.min(1,1400/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',.78);URL.revokeObjectURL(url);if(data.length>3_000_000)throw Error('压缩后附件仍过大');resolve(data)}catch(e){URL.revokeObjectURL(url);reject(e)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('附件图片无法读取'))};img.src=url})}
 
-function updateList(){if(page!=='ledger')return;let l=filtered();let el=$('ledgerResults');if(el)el.innerHTML=(l.length?vRows(l,searchSelectedAccount()):'<div class="empty">没有找到匹配的交易记录</div>')+(l.length>500?'<div class="empty">只显示最新500笔，请使用搜索缩小范围。</div>':'');if($('ledgerCount'))$('ledgerCount').textContent='共'+l.length+'笔';if($('ledgerTotals'))$('ledgerTotals').innerHTML=filter.jumpType?renderDrilldownSummary(l,filter):ledgerSummary(l);vLedgerTotal();jFitLedger();vFit()}
+function updateList(){if(page!=='ledger')return;let l=filtered();let el=$('ledgerResults');if(el)el.innerHTML=(l.length?vRows(l,searchSelectedAccount()):'<div class="empty">没有找到匹配的交易记录</div>')+(l.length>500?'<div class="empty">只显示最新500笔，请使用搜索缩小范围。</div>':'');if($('ledgerCount'))$('ledgerCount').textContent='共'+l.length+'笔';if($('ledgerTotals'))$('ledgerTotals').innerHTML=filter.jumpType?renderDrilldownSummary(l,filter):ledgerSummary(l);vLedgerTotal();vFilterState();jFitLedger();vFit()}
 
 /* ===== v3.7 - v3.9 incremental enhancement: all account and transaction data stay local ===== */
 const JZ39_COLUMNS=['命名','当前余额','账户','转账','描述','交易对方','分类','日期','时间','备注','金额','货币','支票号码','标签'];
@@ -7283,7 +7478,7 @@ renderSettings=function(){
  if(p>=0)original=original.slice(0,p)+block+original.slice(p);
  original=original.replace('自动收集 MoneyWiz CSV 与既有交易的分类。新增交易时点击“选择分类”即可使用；也能自行新建分类，不会修改历史交易。','保留历史导入分类的完整路径；支持分类层级查看、重命名、合并、删除未使用分类。修改历史分类前请先备份。');
  original=original.replace('data-act="manageCategories">管理 / 新增分类','data-v39="manageCategories">分类管理（含合并）');
- original=original.replace(' · 简账 v3.6',' · 简账 v4.11.0');
+ original=original.replace(' · 简账 v3.6',' · 简账 v4.11.1');
  return original;
 };
 const v39OldRenderAccounts=renderAccounts;
@@ -7502,12 +7697,11 @@ renderReports=function(){
   change('收入',s.income); change('实际支出',s.netExpense); change('结余',s.net);
   change('立减优惠',s.discount); change('实际支付',s.paid-s.refund);
   change('退款',s.refund);
-  // 根据当前筛选后的结余金额同步更新颜色
-  html=html.replace(
-    /(<small>结余<\/small>\s*<b) style="[^"]*"/,
-    (_,prefix)=>`${prefix} style="color:${s.net>=0?'#d94b4b':'#269b62'}"`
-  );
-  
+  for(const [label,value] of [['结余',s.net],['收入',s.income],['实际支出',-s.netExpense],['银行返现',cashback],['退款',s.refund],['立减优惠',s.discount]]){
+    const re=new RegExp('(<small>'+label+'<\\/small>\\s*<b) style="[^"]*"');
+    html=html.replace(re,(_,prefix)=>prefix+' class="'+vAmountClass(value)+'"')
+  }
+
   // 替换分类卡片
   // 重新聚合分类数据
 const aggregateData = (type, groupBy) => {
@@ -8063,7 +8257,7 @@ if(missing.length)return missingFxNotice(missing);
   return (cross>0?psHint("未关联的历史POS按所选期间抵消。12个月合计比逐月相加的收入和支出各少"+fmt(cross)+"，结余相同。"):"")+`<div class="v39InfoGrid"><div><small>12个月收入</small><b style="color:#d94b4b">${fmt(sum.inc,cur)}</b></div><div><small>12个月净支出</small><b style="color:#269b62">${fmt(sum.out,cur)}</b></div><div><small>12个月退款</small><b style="color:#d94b4b">${fmt(sum.refund,cur)}</b></div><div><small>12个月收支差</small><b style="color:${(sum.inc-sum.out)>=0?'#d94b4b':'#269b62'}">${fmt(sum.inc-sum.out,cur,true)}</b></div></div><div class="v39mini" style="margin-top:10px">月份　　收入（红）／净支出（绿）</div>${arr.map(x=>`<div class="v39ChartRow" style="position:relative"><button type="button" data-act="jumpToDetail" data-id="month_${E(x.month)}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1" aria-label="查看${E(x.month)}流水"></button><span>${E(x.month.slice(5))}月</span><div class="v39Bars"><span class="i" style="width:${Math.max(0,x.inc)/peak*100}%"></span><span class="o" style="width:${Math.max(0,x.out)/peak*100}%"></span></div><span>${(x.inc/100).toLocaleString('zh-CN')}</span><span>${(x.out/100).toLocaleString('zh-CN')}</span></div>`).join('')}`;
 }
 const v422OldSettings=renderSettings;
-renderSettings=function(){let html=v422OldSettings().replace(/简账 v4\.2\.1/g,'简账 v4.11.0');const section=`<div class="card settingsCard"><h3>导入批次与余额对账</h3><p>每次导入前预览账户匹配、重复记录、异常和余额差异；导入后可查看批次记录。仅可按时间从新到旧撤销：交易和本批次新增账户均未被修改、且新账户没有后续流水时才允许撤销。</p><div class="settingsActions"><button class="btn" data-act="v422BatchHistory">查看导入记录 / 对账</button></div></div>`;return html.replace('<div class="pageFoot">',section+'<div class="pageFoot">')};
+renderSettings=function(){let html=v422OldSettings().replace(/简账 v4\.2\.1/g,'简账 v4.11.1');const section=`<div class="card settingsCard"><h3>导入批次与余额对账</h3><p>每次导入前预览账户匹配、重复记录、异常和余额差异；导入后可查看批次记录。仅可按时间从新到旧撤销：交易和本批次新增账户均未被修改、且新账户没有后续流水时才允许撤销。</p><div class="settingsActions"><button class="btn" data-act="v422BatchHistory">查看导入记录 / 对账</button></div></div>`;return html.replace('<div class="pageFoot">',section+'<div class="pageFoot">')};
 function v422RawCat(cat){return String(cat||'').trim()}
 function v422Cat(cat,kind){const raw=v422RawCat(cat);if(raw.includes('►'))return raw.split('►').map(s=>s.trim()).filter(Boolean).join('/');if(raw.includes('/')&&kind==='literal')return raw.replaceAll('/','／');return raw;}
 function v422CategoryChoices(c){const cats=new Map(),rows=c.report?c.report.txRows:c.rows,get=(r,k)=>c.map[k]>=0?String(r[c.map[k]]??'').trim():'';
@@ -8512,7 +8706,7 @@ function rewardProgress(rule,a,p,compact=false){
     const remaining=met?rewardStatus(cap,true):(cap?'剩余':'还差')+fmtVal(limit-current);
     const width=limit>0?Math.max(0,Math.min(100,Math.floor(current*10000/limit)/100)):0;
     return `<div class="rpLine${met?' rpDone':''}${locked?' rpGate':''}">
-      <div class="rpFlex"><span class="rpLabel">${E(label)}</span><strong>${remaining}</strong></div>
+      <div class="rpFlex"><span class="rpLabel">${E(label)}</span><strong class="vBadge ${p.start>now()?'vPaused':met?'vMet':cap?'vFree':'vDue'}">${remaining}</strong></div>
       <div class="rpNums"><span>${fmtVal(current)}</span> / <span>${fmtVal(limit)}</span></div>
       <div class="barTrack" role="progressbar" aria-label="${E(label||r.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${width}"><div class="barFill" style="width:${width}%"></div></div>
     </div>`;
@@ -9026,7 +9220,7 @@ const psField=(id,label,v='',type='text',extra='')=>`<div>${psLabel(id,label)}<i
 const psMoney=(id,label,v=null,hint='0.00')=>psField(id,label,psDecimal(v),'text',`inputmode="decimal" maxlength="18" autocomplete="off" placeholder="${E(hint)}"`);
 const psLine=(label,value,cls='')=>`<div class="psLine"><span>${E(label)}</span><b class="${cls}">${E(value)}</b></div>`;
 const psHint=s=>`<div class="psHint">${E(s)}</div>`;
-const psSign=n=>n<0?'psOut':n>0?'psIn':'';
+const psSign=n=>n<0?'psOut':n>0?'psIn':'vNeutral';
 const psPair=(a,b)=>`<div class="psPair">${a}${b}</div>`;
 const psOption=(id,label,k)=>`<option value="${E(id)}" ${id===k?'selected':''}>${E(label)}</option>`;
 const psView=(title,body,foot)=>{modal(title,`<div class="ps">${body}</div>`,foot);$('modalBody').scrollTop=0};
@@ -9206,7 +9400,7 @@ function psUpdate(){
  try{
   const v=psRead();
   if(!m||!v.amount){
-   box.innerHTML=psResult(psCell('本笔预计到账','—'),psCell('预计净收益','—'))+(m?psPayoutPicker(date,v.payout)+psHint(aName(psRow(psEntryBatch()?.id)?.from||m.account)):psHint('保存商户后即可自动计算'));
+   box.innerHTML=psResult(psCell('预计到账','—'),psCell('预计净收益','—'))+(m?psPayoutPicker(date,v.payout)+psHint(aName(psRow(psEntryBatch()?.id)?.from||m.account)):psHint('保存商户后即可自动计算'));
    return
   }
   const {focused}=psPlan(state,{payment:v,preview:true});
@@ -9729,6 +9923,7 @@ function rwFormBlock(x,d,from,date){
   </div>
  </div>
  <div class="jMultiple" id="jMultipleBox" ${r?'':'hidden'}><label for="jMultiple">本笔倍数</label><input class="field" id="jMultiple" inputmode="decimal" maxlength="12" value="${r?rwRate(r.multiple):''}" autocomplete="off"></div>
+ <div class="psHint" id="rwBrief" ${r?'':'hidden'}></div>
  <div id="rwLookup" class="psSearch" hidden><input type="search" id="rwQuery" class="field" placeholder="查账户、日期、对象或金额" autocomplete="off"><div id="rwMatches"></div>${psHint('只能关联一笔未使用的银行返现收入。不会改动该流水。')}</div>
  <div id="rwExisting" class="rwExisting" data-ref="${E(external?t.id:'')}" ${external?'':'hidden'}><span id="rwExistingName">${external?E(rwReceiptText(t)):''}</span>${rwBtn('Release','解除关联','','psLink')}</div>
  <details id="rwBankInfo" class="psFold" ${t&&!external?'':'hidden'}>
@@ -9738,7 +9933,6 @@ function rwFormBlock(x,d,from,date){
  ${psField('rwDate','入账日期',t?.date||date,'date')}
  ${psHint('保存时生成一笔“银行返现”收入。金额使用返现账户币种。')}
  </details>
- <div class="psHint" id="rwBrief" ${r?'':'hidden'}></div>
  </div>`
 }
 function rwReceiptText(x){return x.date+' · '+aName(x.from)+' · '+(x.payee||x.description||'银行返现')+' · '+fmt(x.amount,account(x.from).currency)}
@@ -9819,10 +10013,10 @@ function rwPreview(x,d,b,receipt){
  const cur=b.recv.currency,rule=d.reward?.rule;
  const {gain,total,paid,back,worth}=rwMoney(x,d,b.t,receipt,rwCredit(d,b.t,b.items));
  const isPoints=rule?.kind==='points',miles=rule?.kind==='miles';
- let html=psResult(psCell('本笔预计到账',fmt(d.share,cur)),
+ let html=psResult(psCell('预计到账',fmt(d.share,cur)),
   psCell(isPoints?'预计综合收益':'预计现金净收益',fmt(total,'CNY',true),psSign(total)));
  if(receipt)html+=psLine('关联刷卡金',fmt(back,'CNY',true),psSign(back));
- if(isPoints)html+=psLine('积分估值',fmt(worth))+psLine('现金净收益',fmt(gain,'CNY',true),psSign(gain))+psLine('综合收益率',rwYield(total,paid));
+ if(isPoints)html+=psLine('积分估值',fmt(worth))+psLine('现金净收益',fmt(gain,'CNY',true),psSign(gain))+psLine('综合收益率',rwYield(total,paid),psSign(total));
  if(miles)html+=psLine('每万里程成本',rwCostLabel(gain,d.reward.count));
  if(cur!=='CNY'||account(x.from).currency!=='CNY'||(receipt&&account(receipt.from).currency!=='CNY'))html+=psHint('收益及里程成本折合人民币。');
  return html+jLines(d.reward)
@@ -10021,7 +10215,7 @@ function currentCSV(rows){
 function openFilteredExport(){
  const n=filtered().length;
  if(!n){t('当前筛选无交易可导出');return}
- modal('导出筛选结果',`<div class="notice blueTint" style="margin-bottom:12px">导出全部${n}笔匹配交易${n>500?'，不受页面500笔显示上限影响':''}。不含票据照片和账户余额。</div>
+ modal('导出筛选结果',`<div class="notice blueTint" style="margin-bottom:12px">${vCriteria(filter).issue?E(vCriteria(filter).issue)+"。<br>":""}导出全部${n}笔匹配交易${n>500?'，不受页面500笔显示上限影响':''}。不含票据照片和账户余额。</div>
  <div class="card settingsCard"><h3>交易明细CSV</h3><p>每笔一行，按当前顺序导出。含标签、立减、拆分、POS手续费、积分及里程，可用Excel或Numbers查看。</p>
  <div class="settingsActions"><button class="btn soft" data-act="jCsv">导出${n}笔明细</button></div></div>
  <div class="card settingsCard" style="margin-top:12px"><h3>MoneyWiz兼容CSV</h3><p>保留原来的14列格式，转账和贷款还款可能拆为多行。</p><div class="settingsActions"><button class="btn" data-act="jMW">导出兼容格式</button></div></div>`,
@@ -10191,7 +10385,10 @@ function jFx(list,shares){
 }
 function jPosFilter(f){
  const m=jShares(),ids=new Set(f.reportSourceIds||state.accounts.map(a=>a.id));
- const a=v422ReportSlice('CNY',f.dateStart,f.dateEnd,ids,state.transactions,true,m);
+ const {date}=vCriteria(f);
+ const first=!date||date.op==='before'?'':date.a;
+ const last=!date||date.op==='after'?'9999-12-31':date.op==='range'?date.b:date.a;
+ const a=v422ReportSlice('CNY',first,last,ids,state.transactions,true,m);
  const oldSign=Math.sign(a.oldIn-a.oldOut);
  return x=>{
   if(!psPortion(x)||psSet(x.id))return false;
@@ -10217,7 +10414,7 @@ function ledgerSummary(list){
   const n=filter.jSign>0?s.profit:-s.loss;
   return header+psLine(filter.jumpLabel,fmt(n,'CNY',true),psSign(n))+psHint('下方列出对应原始交易，拆分交易只计POS机部分。')
  }
- const cell=(name,value,cls)=>`<div class="ledgerTotal"><small>${name}</small><b class="${cls}">${fmt(value,'CNY',true)}</b></div>`;
+ const cell=(name,value,cls)=>`<div class="ledgerTotal"><small>${name}</small><b class="${cls} ${vAmountClass(value)}">${fmt(value,'CNY',true)}</b></div>`;
  return header+`<section><h3>人民币折算 · ${list.length}笔</h3><div class="ledgerTotalGrid">${cell('收入合计',s.income,'plus')}${cell('实际支出',-s.netExpense,'minus')}${cell('其中退款',s.refund,'plus')}${cell('结余',s.net,'net')}</div></section>`+psHint(on?'关联POS按消费日和支付卡计算净额，实际支出已扣退款。列表与导出保留原始流水。':'POS按实际收支日期分别统计，实际支出已扣退款。')
 }
 
@@ -10549,7 +10746,7 @@ function psEntryMode(){
 }
 function psPayoutPicker(day,mode){
  if(!psDate(day))return '';
- return `<div class="vPayoutChoice">${['same','next'].map(k=>`<button type="button" data-act="uiPayout" data-id="${k}" aria-pressed="${k===mode}">${k==='same'?'当日到账':'次日到账'}</button>`).join('')}</div><div class="jArrival vArrival"><span>预计到账</span><b>${psPayoutDate(day,mode)}</b><select hidden id="psPayout" aria-label="本次结算到账方式">${['same','next'].map(k=>psOption(k,(k==='same'?'当日到账':'次日到账')+' · '+psPayoutDate(day,k),mode)).join('')}</select></div>`
+ return `<div class="vPayoutChoice">${['same','next'].map(k=>`<button type="button" data-act="uiPayout" data-id="${k}" aria-pressed="${k===mode}">${k==='same'?'当日到账':'次日到账'}</button>`).join('')}</div><div class="jArrival vArrival"><span>到账日期</span><b>${psPayoutDate(day,mode)}</b><select hidden id="psPayout" aria-label="本次结算到账方式">${['same','next'].map(k=>psOption(k,(k==='same'?'当日到账':'次日到账')+' · '+psPayoutDate(day,k),mode)).join('')}</select></div>`
 }
 document.addEventListener('change',e=>{
  if(e.target.id!=='psPayout'||!$('psEntry'))return;
@@ -10578,9 +10775,9 @@ const vEmpty=()=>`<section class="vWelcome card"><strong>添加你的第一个�
 function vAccountHero(a,b,inc,out){
  const credit=a.kind==='credit',label=credit?(b>0?'溢缴款':'当前欠款'):'账户余额';
  return vTop(a.name,'backAccounts',vIconBtn('accountActions','more','账户操作',a.id))+
- `<div class="vBalance" data-v41-theme="${E(a.id)}" style="--cardColor:${v41ThemeBase(a)}"><div class="vCaption">${a.themeMode==='custom'||a.iconImage?'<i class="vAccent"></i>':''}${a.archived?'已归档 · ':''}${E(label)}${a.currency!=='CNY'?' · '+E(a.currency):''}${a.includeInWealth===false?' · 不计入净资产':''}</div>
- <strong class="vLarge">${fmt(credit?Math.abs(b):b,a.currency)}</strong>
- <div class="vFigures"><span>本月收入 <b>${fmt(inc,a.currency)}</b></span><span>本月支出 <b>${fmt(out,a.currency)}</b></span></div>
+ `<div class="vBalance" data-v41-theme="${E(a.id)}" style="--cardColor:${v41ThemeBase(a)}"><div class="vCaption">${a.archived?'已归档 · ':''}${E(label)}${a.currency!=='CNY'?' · '+E(a.currency):''}${a.includeInWealth===false?' · 不计入净资产':''}</div>
+ <strong class="vLarge ${vAmountClass(b)}">${fmt(credit?Math.abs(b):b,a.currency)}</strong>
+ <div class="vFigures"><span>本月收入 <b class="${vAmountClass(inc)}">${fmt(inc,a.currency)}</b></span><span>本月支出 <b class="${vAmountClass(-out)}">${fmt(out,a.currency)}</b></span></div>
  </div>`
 }
 function vTxIcon(x){return ic(psLinked(x.id)?'credit':x.type.startsWith('transfer')?'exchange':({expense:'pay',income:'income',refund:'refund',loan_repayment:'loan',adjustment:'cash'})[x.type]||'wallet')}
@@ -10630,7 +10827,7 @@ function vSettingsPage(){
   return vTop(title)+`<div class="stack vSubSettings">${parts||vOldSettings()}${sort}</div>`
  }
  return vTitle('设置')+vSettings.map(([group,rows])=>`<section class="vSetGroup"><h2>${group}</h2><div class="card">${rows.map(([key,name,symbol,color,action])=>`<button type="button" data-act="${action||'uiSet'}" data-id="${action?'':key}" class="vSetRow"><span class="vTile" style="background:${color}">${ic(symbol)}</span><span>${name}</span><i></i></button>`).join('')}</div></section>`).join('')+
- `<div class="vFooter">简账 v4.11.0 · ${storage==='idb'?'IndexedDB':storage==='localStorage'?'本地兼容存储':'存储不可用'}<br>账本仅保存在当前设备。请定期导出完整备份。</div>`
+ `<div class="vFooter">简账 v4.11.1 · ${storage==='idb'?'IndexedDB':storage==='localStorage'?'本地兼容存储':'存储不可用'}<br>账本仅保存在当前设备。请定期导出完整备份。</div>`
 }
 renderSettings=vSettingsPage;
 function vRuleDetail(id){
@@ -10721,7 +10918,7 @@ function vLedgerTotal(){
  if(!grid||section.classList.contains('vTotals'))return;
  section.classList.add('vTotals');
  const title=section.querySelector('h3');
- if(title)title.textContent=title.textContent.replace(/^(CNY 折算|人民币折算)/,'折合人民币');
+ if(title)title.textContent=title.textContent.replace(/^(CNY 折算|人民币折算).*/,'折合人民币');
  const children=[...grid.children];
  if(children.length<=2)return;
  const details=document.createElement('details');
@@ -10756,14 +10953,11 @@ function vLedgerPage(){
  const optsButton=main.querySelector('[data-act=uiOptions]');
  options.hidden=!vLedgerOptions;
  optsButton.setAttribute('aria-expanded',String(!options.hidden));
- if(filter.accounts?.length||filter.advanced||ledgerSortBy!=='date'||ledgerBatchMode)optsButton.classList.add('vFiltered');
+ wrap.insertAdjacentHTML('afterend','<div id="vApplied" hidden></div>');
  const quick=$('quickTypes');quick.classList.add('vSegments');
  const selected=quick.querySelector('.on');
  if(selected)quick.scrollLeft=Math.max(0,selected.offsetLeft-quick.clientWidth/2);
- if(!ledgerScope&&options.hidden&&filter.accounts?.length){
-  const label=filter.accounts.length===1?aName(filter.accounts[0]):'已选'+filter.accounts.length+'个账户';
-  wrap.insertAdjacentHTML('afterend',`<button class="vFilterNote" data-act="openLedgerAccountPicker">${E(label)}<i class="vRight"></i></button>`)
- }
+ vFilterState();
  actions?.querySelector('[data-act=toggleBatchMode]')?.remove();
  if(count){
   const n=document.createElement('div');n.className='vRowCount';n.append(count);
@@ -11117,6 +11311,19 @@ if(typeof document.createElement==='function'){
 // 手势仅作为可见按钮的快捷方式，沿用同一组操作和确认流程。
 if(typeof document.createElement==='function'){
  let track=null,strip=null,ignoreNode=null,ignoreTime=0;
+ let heldTouch=null,heldMenu=null;
+ function endHeldTouch(e){
+  if(heldTouch===null||![...e.changedTouches].some(t=>t.identifier===heldTouch))return false;
+  heldTouch=null;
+  if(e.cancelable)e.preventDefault();
+  return true
+ }
+ // 少数浏览器会把抬手合成的 click 重新定位到菜单或遮罩。下一次独立按下立即解除保护。
+ window.addEventListener('click',e=>{
+  if(heldMenu?.isConnected&&e.detail!==0){
+    e.preventDefault();e.stopImmediatePropagation()
+  }
+ },true);
  const rows='.accountRow[data-id],.txRow[data-act="viewTx"],.jReward[data-rule-id],.navBtn';
  const blocked=()=>loadingLedger||transactionCommitBusy||isForceModal||jDialogOpen||$('vMenu')||!$('catOverlay').hidden||$('annualFeeNestedModal')||vSliding;
  function hide(){
@@ -11137,11 +11344,12 @@ if(typeof document.createElement==='function'){
   if(row.matches('.jReward'))return [state.rewardRules.find(r=>r.id===id)?.name||'规则操作',vRuleList(id)];
   const x=psRow(id);return [x?txLabel(x):'交易操作',vTxList(id)]
  }
- document.addEventListener('pointerdown',()=>{ignoreNode=null},true);
- function menu(row){
+ document.addEventListener('pointerdown',()=>{ignoreNode=null;heldMenu=null},true);
+ function menu(row,contact){
   if(blocked()||!$('modal').hidden||!row?.isConnected)return;
   hide();ignore(row);
-  vMenu(...commands(row))
+  vMenu(...commands(row));
+  if(contact!=null&&$('vMenu')){heldTouch=contact;heldMenu=$('vMenu')}
  }
  function tray(row){
    hide();
@@ -11181,7 +11389,7 @@ if(typeof document.createElement==='function'){
  },true);
  document.addEventListener('contextmenu',e=>{
    const r=e.target.closest(rows);
-   if(r&&!e.target.closest('.vSwipe,input,select,textarea,.vRuleMenu')&&$('modal').hidden){e.preventDefault();cancel();menu(r)}
+   if(r&&!e.target.closest('.vSwipe,input,select,textarea,.vRuleMenu')&&$('modal').hidden){e.preventDefault();const contact=track?.row===r?track.contact:null;cancel();menu(r,contact)}
  });
  document.addEventListener('keydown',e=>{
    if(e.key==='Escape')hide();
@@ -11189,7 +11397,7 @@ if(typeof document.createElement==='function'){
    if(r&&e.shiftKey&&e.key==='F10'){e.preventDefault();menu(r)}
  });
  document.addEventListener('touchstart',e=>{
-  cancel();ignoreNode=null;
+  cancel();ignoreNode=null;heldMenu=null;
   const el=e.target;
   if(blocked()||e.touches.length!==1||el.closest('input,select,textarea,[contenteditable],.aqBox,.vSwipe,.vRuleMenu'))return;
   const p=e.touches[0],m=$('modal'),inApp=m.hidden;
@@ -11197,8 +11405,8 @@ if(typeof document.createElement==='function'){
   const down=!inApp&&el.closest('#modal:not(.vDetail) .modalHeader')&&!el.closest('button');
   const row=inApp?el.closest(rows):null;
   if(!row&&!edge&&!down&&!strip)return;
-  const t=track={x:p.clientX,y:p.clientY,at:performance.now(),row,edge,down,inApp,el,dir:'',distance:0};
-  if(row)t.timer=setTimeout(()=>{if(track===t&&!t.dir){track=null;menu(row)}},490)
+  const t=track={contact:p.identifier,x:p.clientX,y:p.clientY,at:performance.now(),row,edge,down,inApp,el,dir:'',distance:0};
+  if(row)t.timer=setTimeout(()=>{if(track===t&&!t.dir){track=null;menu(row,t.contact)}},490)
  },{capture:true,passive:true});
  document.addEventListener('touchmove',e=>{
   const t=track;if(!t)return;
@@ -11226,8 +11434,9 @@ if(typeof document.createElement==='function'){
   const y=t.dir==='down'?t.distance:0;
   t.node.style.transform='translate3d('+x+'px,'+y+'px,0)'
  },{capture:true,passive:false});
- document.addEventListener('touchcancel',cancel,{capture:true,passive:true});
+ document.addEventListener('touchcancel',e=>{heldTouch=null;cancel()},{capture:true,passive:true});
  document.addEventListener('touchend',async e=>{
+  if(endHeldTouch(e))return;
   const t=track;if(!t)return;
   track=null;clearTimeout(t.timer);
   if(!t.dir)return;
@@ -11251,7 +11460,7 @@ if(typeof document.createElement==='function'){
    if(ok&&node.isConnected&&!jDialogOpen&&!transactionCommitBusy)await vBack()
   }finally{vSliding=false}
  },{capture:true,passive:false});
- window.addEventListener('pagehide',()=>{cancel();hide()})
+ window.addEventListener('pagehide',()=>{heldMenu=null;heldTouch=null;cancel();hide()})
 }
 
 
