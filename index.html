@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="简账"><title>简账 v4.11.11</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="简账"><title>简账 v4.11.12</title>
 <style>
 summary { list-style: none !important; }
 summary::-webkit-details-marker { display: none !important; }
@@ -2356,6 +2356,52 @@ body{text-autospace:no-autospace}
 
 :is(#content,.vUnder) .psReport .psRow small{color:var(--muted)}
 
+
+/* 分类图标。给实心图形留出一致的内边距，分隔线与文字对齐。 */
+.v42Badge{border-radius:29%;box-shadow:none}
+.v42Badge svg{width:65%;height:65%;display:block}
+.v42Badge.sm svg{width:20px;height:20px}
+#modal #v42CategoryFormIcon svg{width:16px;height:16px}
+:is(#content,.vUnder) .v42TxGlyph>.v42Badge svg{width:21px;height:21px}
+#catOverlay .v42CatPickerRow{position:relative;border:0;padding-left:var(--cat-indent,10px);min-height:50px;gap:10px}
+#catOverlay .v42CatPickerRow:not(:last-child)::after{content:"";position:absolute;inset:auto 0 0 var(--cat-rule,51px);height:1px;background:var(--line);pointer-events:none}
+#catOverlay .v42CatPickerRow .v42Badge{width:31px;height:31px;border-radius:9px}
+#catOverlay .v42CatPickerRow .vCatName{font-weight:400}
+#catOverlay .v42CatPickerRow .vRight{opacity:.8}
+#catOverlay #catAdd:not(:disabled){display:flex;align-items:center;justify-content:center;gap:8px}
+#catOverlay #catAdd .v42Badge{width:25px;height:25px;border-radius:7px}
+#catOverlay #catAdd svg{width:16px;height:16px}
+#modal #v42Rows .v42Badge{width:32px;height:32px;border-radius:9px}
+#modal #v42Rows .v42Badge svg{width:20px;height:20px}
+#modal #v42Rows .v42CatLabel strong{font-size:15px;font-weight:500;overflow-wrap:anywhere}
+#modal #v42Rows .v42Pill{font-variant-numeric:proportional-nums}
+#modal #v42CatForm .vSymbolBar{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:44px}
+#modal #v42CatForm .vSymbolBar .inputLabel{margin:0;flex:none;font-size:15px}
+#modal #v42SymbolPreview{display:flex;align-items:center}
+#modal #v42CatForm #v42SymbolQuery{margin:0;min-width:0;flex:1;width:0;min-height:40px;border:0;background:var(--pill);color:var(--ink);border-radius:10px;padding:6px 10px;-webkit-appearance:none}
+#modal #v42Symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));overflow:auto;align-items:start;max-height:208px;padding:2px 0;gap:6px;margin:5px 0 0;overscroll-behavior:contain}
+#modal #v42Symbols .v42IconChoice{border:0;box-shadow:none;background:transparent;color:var(--detail);min-height:64px;padding:4px 0;font-size:12px;font-weight:400;line-height:16px;border-radius:11px;gap:4px}
+#modal #v42Symbols .v42IconChoice.selected{box-shadow:inset 0 0 0 1.6px var(--action);color:var(--action);font-weight:550}
+#modal #v42Symbols .v42IconChoice:active{background:var(--touch)}
+#modal #v42Symbols .v42IconChoice[hidden],#modal #v42IconEmpty[hidden]{display:none!important}
+#modal #v42IconEmpty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;padding:15px}
+#modal #v42CatForm .v42Subtle{font-size:12px;line-height:1.45;margin:6px 0;color:var(--muted)}
+/* 同一行内的文本字段和标签统一为 15px。保留系统的金额与日期控件。 */
+#modal :is(#psEntry,#txForm) :is(#txTags,#txDesc,#txPayee,#txCategory,#vTxNote,#psNote).field{
+ font-size:15px!important;font-weight:400!important;letter-spacing:normal;line-height:1.4;font-variant-numeric:proportional-nums
+}
+#modal :is(#psEntry,#txForm) :is(#txTags,#txDesc,#txPayee,#txCategory,#vTxNote,#psNote).field::placeholder{font:inherit}
+#modal :is(#psEntry,#txForm) :is(.vTags,.vInputRow)>label[for=txTags]{line-height:1.4;font-size:15px;font-weight:400;align-self:center}
+#modal :is(#psEntry,#txForm) #txTags.field{min-height:44px;margin:0;padding:0!important;min-width:0;display:block}
+#modal #psEntry .vTags{min-height:46px}
+#modal #txForm .vInputRow:has(#txTags)>div,#modal #psEntry .vTags>div{align-self:center}
+@supports (-webkit-touch-callout:none){
+ /* iOS 输入框保持 16px 的编辑字号，和旁边 15px 的文本等大。 */
+ #modal :is(#psEntry,#txForm) :is(#txTags,#txDesc,#txPayee,#txCategory,#vTxNote,#psNote).field{
+  font-size:16px!important;zoom:.9375;min-height:47px
+ }
+}
+@media(max-height:680px){#modal #v42Symbols{max-height:138px}}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18M16 14h2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 3v9l7.8 4.5A9 9 0 1 1 12 3Zm3 0a9 9 0 0 1 6 9h-6z"/></symbol><symbol id="i-setting" viewBox="0 0 24 24"><path d="M9.20 4.72 L10.25 4.40 L10.37 2.74 L13.63 2.74 L13.75 4.40 L14.80 4.72 L15.17 4.87 L16.13 5.39 L17.39 4.30 L19.70 6.61 L18.61 7.87 L19.13 8.83 L19.28 9.20 L19.60 10.25 L21.26 10.37 L21.26 13.63 L19.60 13.75 L19.28 14.80 L19.13 15.17 L18.61 16.13 L19.70 17.39 L17.39 19.70 L16.13 18.61 L15.17 19.13 L14.80 19.28 L13.75 19.60 L13.63 21.26 L10.37 21.26 L10.25 19.60 L9.20 19.28 L8.83 19.13 L7.87 18.61 L6.61 19.70 L4.30 17.39 L5.39 16.13 L4.87 15.17 L4.72 14.80 L4.40 13.75 L2.74 13.63 L2.74 10.37 L4.40 10.25 L4.72 9.20 L4.87 8.83 L5.39 7.87 L4.30 6.61 L6.61 4.30 L7.87 5.39 L8.83 4.87 Z"/><circle cx="12" cy="12" r="3.1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="i-compose" viewBox="0 0 24 24"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8 M16 5l3 3 M18 3a2.12 2.12 0 0 1 3 3l-9 9-4 1 1-4z"/></symbol>
 <symbol id="i-wallet2" viewBox="0 0 24 24"><path d="M3 8V6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V8h18 M3 11h18 M9 11a3 3 0 0 0 6 0"/></symbol>
@@ -5442,7 +5488,7 @@ list.filter(x=>x.type==='expense').forEach(x=>{
 <div class="notice blueTint" style="margin-top:15px">银行返现按返现收入减去“银行返现”分类支出统计。POS切换只影响报表展示，月度和区间分别计算净额。立减优惠只计支付时的减免，退款按退款日期冲减支出。</div>`;
 }
 
-function renderSettings(){return `<div class="sectionTitle" style="margin-top:0"><h2>数据与设置</h2><span class="subtle">本地优先 · 无订阅</span></div><div class="stack">${psSettingsCard()}${rwSettingsCard()}${jBackupCard()}<div class="card settingsCard"><h3>MoneyWiz 数据迁移</h3><p>导入交易 CSV：自动匹配中文或英文字段，支持修改映射、预览、重复识别和无限创建账户。不会修改 MoneyWiz 原账本。附件和账单并不保证能通过 CSV 转移。</p><div class="settingsActions"><button class="btn" data-act="selectCsv" aria-label="导入MoneyWiz CSV">导入CSV</button><button class="btn" data-act="csvHelp">操作说明</button></div></div><div class="card settingsCard"><h3>分类图标与独立分类树</h3><p>收入与支出分别管理分类，内置图标和颜色设置。子分类可继承父分类图标；分类统计支持切换金额与交易笔数，历史交易按分类ID关联。</p><div class="settingsActions"><button class="btn" data-act="manageCategories">分类管理 / 图标与颜色</button></div></div><div class="card settingsCard"><h3>共享信用额度池</h3><p>同一币种的多张信用卡共享授信额度，各卡独立账单日、还款日和账单金额。</p><div class="settingsActions" style="margin-bottom:12px"><button class="btn" data-act="newPool">新建额度池</button></div><div class="stack">${(state.creditPools||[]).map(p=>`<button class="poolCard" data-act="editPool" data-id="${E(p.id)}"><div><b>${E(p.name)}</b><small>${E(p.currency)} · 额度${fmt(p.limit,p.currency)}</small></div><span>编辑<i class="vGo" aria-hidden="true"></i></span></button>`).join('')}</div></div><div class="card settingsCard"><h3>多币种与汇率</h3><p>跨币种转账按实际转出与到账金额记录。报表折合人民币时采用你手动录入的汇率，不联网。</p><div class="settingsActions"><button class="btn" data-act="fxForm">管理报表汇率</button></div></div><div class="card settingsCard"><h3>完整备份与恢复</h3><p>JSON 文件包含账户、共享额度、交易、优惠、标签、附件和汇率。恢复会替换本应用现有账本。</p><div class="settingsActions"><button class="btn" data-act="backupJson">备份 JSON</button><button class="btn" data-act="restoreJson">恢复 JSON</button><button class="btn" data-act="exportCsv">导出交易 CSV</button></div></div><div class="card settingsCard"><h3>账户管理、独立分组及资产负债统计</h3><p>支持独立创建/拖动账户分组、批量移动账户和「贷款」账户类型。可在“编辑账户”中独立控制是否纳入资产负债统计，与首页隐藏互不影响。共${state.accounts.length}个账户、${state.transactions.length}笔交易。账户数量不限；关闭或删除主屏幕App可能丢失本地数据。</p><div class="settingsActions"><button class="btn" data-act="newAccount">新建账户</button><button class="btn" data-act="manageGroups">管理分组</button></div>${aqList(state.accounts.filter(a=>a.hidden).map(a=>`<button class="poolCard" ${aqRowTag(a)} data-act="editAccount" data-id="${E(a.id)}"><div><b>${E(a.name)}</b><small>已隐藏 · 点击编辑以恢复显示</small></div><span>编辑<i class="vGo" aria-hidden="true"></i></span></button>`).join(''),'搜索隐藏账户')}</div><div class="notice"><b>数据安全：</b>数据只保存在当前浏览器或主屏幕 PWA 的 IndexedDB，不自动同步、不加密。请在真实迁移前完整备份 MoneyWiz，并定期导出 JSON 到独立、安全的位置。不要将私人账本文件放到公共网页托管目录。</div><div class="pageFoot">存储：${storage==='idb'?'IndexedDB':storage==='localStorage'?'localStorage 兼容模式':'无法持久保存'} · 简账 v4.11.11</div></div>`}
+function renderSettings(){return `<div class="sectionTitle" style="margin-top:0"><h2>数据与设置</h2><span class="subtle">本地优先 · 无订阅</span></div><div class="stack">${psSettingsCard()}${rwSettingsCard()}${jBackupCard()}<div class="card settingsCard"><h3>MoneyWiz 数据迁移</h3><p>导入交易 CSV：自动匹配中文或英文字段，支持修改映射、预览、重复识别和无限创建账户。不会修改 MoneyWiz 原账本。附件和账单并不保证能通过 CSV 转移。</p><div class="settingsActions"><button class="btn" data-act="selectCsv" aria-label="导入MoneyWiz CSV">导入CSV</button><button class="btn" data-act="csvHelp">操作说明</button></div></div><div class="card settingsCard"><h3>分类图标与独立分类树</h3><p>收入与支出分别管理分类，内置图标和颜色设置。子分类可继承父分类图标；分类统计支持切换金额与交易笔数，历史交易按分类ID关联。</p><div class="settingsActions"><button class="btn" data-act="manageCategories">分类管理 / 图标与颜色</button></div></div><div class="card settingsCard"><h3>共享信用额度池</h3><p>同一币种的多张信用卡共享授信额度，各卡独立账单日、还款日和账单金额。</p><div class="settingsActions" style="margin-bottom:12px"><button class="btn" data-act="newPool">新建额度池</button></div><div class="stack">${(state.creditPools||[]).map(p=>`<button class="poolCard" data-act="editPool" data-id="${E(p.id)}"><div><b>${E(p.name)}</b><small>${E(p.currency)} · 额度${fmt(p.limit,p.currency)}</small></div><span>编辑<i class="vGo" aria-hidden="true"></i></span></button>`).join('')}</div></div><div class="card settingsCard"><h3>多币种与汇率</h3><p>跨币种转账按实际转出与到账金额记录。报表折合人民币时采用你手动录入的汇率，不联网。</p><div class="settingsActions"><button class="btn" data-act="fxForm">管理报表汇率</button></div></div><div class="card settingsCard"><h3>完整备份与恢复</h3><p>JSON 文件包含账户、共享额度、交易、优惠、标签、附件和汇率。恢复会替换本应用现有账本。</p><div class="settingsActions"><button class="btn" data-act="backupJson">备份 JSON</button><button class="btn" data-act="restoreJson">恢复 JSON</button><button class="btn" data-act="exportCsv">导出交易 CSV</button></div></div><div class="card settingsCard"><h3>账户管理、独立分组及资产负债统计</h3><p>支持独立创建/拖动账户分组、批量移动账户和「贷款」账户类型。可在“编辑账户”中独立控制是否纳入资产负债统计，与首页隐藏互不影响。共${state.accounts.length}个账户、${state.transactions.length}笔交易。账户数量不限；关闭或删除主屏幕App可能丢失本地数据。</p><div class="settingsActions"><button class="btn" data-act="newAccount">新建账户</button><button class="btn" data-act="manageGroups">管理分组</button></div>${aqList(state.accounts.filter(a=>a.hidden).map(a=>`<button class="poolCard" ${aqRowTag(a)} data-act="editAccount" data-id="${E(a.id)}"><div><b>${E(a.name)}</b><small>已隐藏 · 点击编辑以恢复显示</small></div><span>编辑<i class="vGo" aria-hidden="true"></i></span></button>`).join(''),'搜索隐藏账户')}</div><div class="notice"><b>数据安全：</b>数据只保存在当前浏览器或主屏幕 PWA 的 IndexedDB，不自动同步、不加密。请在真实迁移前完整备份 MoneyWiz，并定期导出 JSON 到独立、安全的位置。不要将私人账本文件放到公共网页托管目录。</div><div class="pageFoot">存储：${storage==='idb'?'IndexedDB':storage==='localStorage'?'localStorage 兼容模式':'无法持久保存'} · 简账 v4.11.12</div></div>`}
 
 // Prefer the usual column count. Each row shares one font size, measured
 // against its real content boxes after the screen, font or account changes.
@@ -8203,7 +8249,7 @@ renderSettings=function(){
  if(p>=0)original=original.slice(0,p)+block+original.slice(p);
  original=original.replace('自动收集 MoneyWiz CSV 与既有交易的分类。新增交易时点击“选择分类”即可使用；也能自行新建分类，不会修改历史交易。','保留历史导入分类的完整路径；支持分类层级查看、重命名、合并、删除未使用分类。修改历史分类前请先备份。');
  original=original.replace('data-act="manageCategories">管理 / 新增分类','data-v39="manageCategories">分类管理（含合并）');
- original=original.replace(' · 简账 v3.6',' · 简账 v4.11.11');
+ original=original.replace(' · 简账 v3.6',' · 简账 v4.11.12');
  return original;
 };
 
@@ -8715,55 +8761,234 @@ async function v41SaveLoan(){const f=$('v41LoanForm');if(!f||!f.reportValidity()
 
 /* v4.2 — independent expense/income category tree, local SVG icons, colors, statistics. */
 const v42IconSet={
- 'utensils':['餐饮','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3 3a.9.9 0 0 1 1.8 0v5.3a.65.65 0 1 0 1.3 0V2.8a.9.9 0 1 1 1.8 0v5.5a.65.65 0 0 0 1.3 0V3a.9.9 0 0 1 1.8 0v6a4 4 0 0 1-2.6 3.8l.2 7.6a1.6 1.6 0 1 1-3.2 0l.2-7.6A4 4 0 0 1 3 9ZM18.4 2.3c-2.5 1.9-4.5 6.8-4.5 10.6 0 .9.6 1.4 1.4 1.4h2.1l-.2 6.1a1.6 1.6 0 0 0 3.2 0V3.6c0-1.4-.9-2.1-2-1.3Z"/>'],
- 'coffee':['咖啡','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3 6Q2 6 2 7v5q0 5.5 5.5 5.5h4.8q3.5 0 5.1-3.5h1a4 4 0 0 0 0-8ZM18 8h.4a2 2 0 0 1 0 4H18ZM3 19h16a1.1 1.1 0 0 1 0 2.2H3A1.1 1.1 0 0 1 3 19Z"/>'],
- 'house':['住房','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 10.2 10.6 3q1.4-1.2 2.8 0L17 6V4.6c0-.8.3-1 1-1h1q1 0 1 1v4l2 1.6a1.2 1.2 0 0 1-1.5 1.9L20 12v7q0 2-2 2h-3q-1 0-1-1v-5q0-1-1-1h-2q-1 0-1 1v5q0 1-1 1H6q-2 0-2-2v-7l-.5.2A1.2 1.2 0 0 1 2 10.2Z"/>'],
- 'bus':['公交','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 6Q4 2 8 2h8q4 0 4 4v10q0 2-1.5 3v1.5a1.5 1.5 0 0 1-3 0V19H8.5v1.5a1.5 1.5 0 0 1-3 0V19Q4 18 4 16ZM6 7v4q0 1 1 1h10q1 0 1-1V7q0-1-1-1H7Q6 6 6 7Zm2.6 8.5a1.3 1.3 0 1 0-2.6 0 1.3 1.3 0 1 0 2.6 0M18 15.5a1.3 1.3 0 1 0-2.6 0 1.3 1.3 0 1 0 2.6 0"/>'],
- 'car':['汽车','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.2 9.7 5.6 6q.7-2 3-2h6.8q2.3 0 3 2l1.4 3.7h1.4a1 1 0 0 1 .4 1.95l-.8.3Q22 13 22 14.5v4.7a1.6 1.6 0 0 1-3.2 0v-.7H5.2v.7a1.6 1.6 0 0 1-3.2 0v-4.7q0-1.5 1.2-2.55l-.8-.3a1 1 0 0 1 .4-1.95Zm2.2 1h11.2l-1.2-3.5Q16 6 15 6H9q-1 0-1.4 1.2ZM5.5 13.5a1.2 1.2 0 1 0 0 2.4h1.4a1.2 1.2 0 0 0 0-2.4ZM17 13.5a1.2 1.2 0 1 0 0 2.4h1.4a1.2 1.2 0 0 0 0-2.4Z"/>'],
- 'plane':['旅行','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10.4 8V5c0-4.9 3.2-4.9 3.2 0v3l8.2 5q.6.4.6 1.1v.9q0 .7-.9.5l-8-2.6-.3 5.3 2.8 2q.6.5.4 1.5l-4.4-1-4.4 1q-.2-1 .4-1.5l2.8-2-.3-5.3-8 2.6q-.9.2-.9-.5v-.9q0-.7.6-1.1Z"/>'],
- 'heart':['健康','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 21.3C10.7 21.3 2 15.1 2 9a5.8 5.8 0 0 1 10-4 5.8 5.8 0 0 1 10 4c0 6.1-8.7 12.3-10 12.3Z"/>'],
- 'gift':['礼物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5.7 7C2 2 8.9-1.2 12 4.6 15.1-1.2 22 2 18.3 7H20q2 0 2 2v1q0 1.3-1.4 1.3h-7.5V7h-2.2v4.3H3.4Q2 11.3 2 10V9q0-2 2-2ZM10.6 7C8 1 4.7 7 9 7Zm2.8 0H15c4.3 0 1-6-1.6 0ZM3.5 13h7.4v8.6H6q-2.5 0-2.5-2.5Zm9.6 0h7.4v6.1q0 2.5-2.5 2.5h-4.9Z"/>'],
- 'shirt':['衣物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8.2 3.1C9 6.6 15 6.6 15.8 3.1l5.7 2.6q1.4.6.9 2l-1.3 3.6q-.4 1.1-1.5.7l-1.7-.6v8q0 1.6-1.6 1.6H7.7q-1.6 0-1.6-1.6v-8l-1.7.6q-1.1.4-1.5-.7L1.6 7.7q-.5-1.4.9-2Z"/>'],
- 'briefcase':['工作','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7.5 6V5q0-2.5 2.5-2.5h4q2.5 0 2.5 2.5v1H19q3 0 3 3v2.6h-8.8v-1.1h-2.4v1.1H2V9q0-3 3-3Zm2 0h5V5a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5ZM2 13.4h8.8v1.5h2.4v-1.5H22V18q0 3-3 3H5q-3 0-3-3Z"/>'],
- 'wallet':['工资','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 7q0-3 3-3h13q2 0 2 2H5a.9.9 0 0 0 0 1.8h14q3 0 3 3v6.7q0 3-3 3H5q-3 0-3-3Zm15 5.3a1.8 1.8 0 1 0 0 3.6h2.6v-3.6Z"/>'],
- 'coins':['资金','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10 2a8 8 0 1 0 0 16 8 8 0 1 0 0-16Zm-3 4h2l1 2 1-2h2l-2 3h1.6v1.4h-1.7v1h1.7v1.4h-1.7v1.8H9.1v-1.8H7.4v-1.4h1.7v-1H7.4V9H9ZM7.9 19.4A9.6 9.6 0 0 0 19.4 7.9 8.1 8.1 0 0 1 7.9 19.4Z"/>'],
- 'receipt':['账单','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 4q0-2 2-2h10q2 0 2 2v17q0 1-1 .6l-2.5-1.7-3.5 2-3.5-2L6 21.6q-1 .4-1-.6ZM8 6v1.8h8V6Zm0 4v1.8h8V10Zm0 4v1.8h5V14Z"/>'],
- 'shopping':['购物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7 7a5 5 0 0 1 10 0h1.5Q20 7 20.2 8.5l1 10Q21.5 22 18 22H6q-3.5 0-3.2-3.5l1-10Q4 7 5.5 7Zm2 0h6a3 3 0 0 0-6 0Zm0 3.5a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm8 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z"/>'],
- 'tag':['礼品卡','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2.5 5q0-2.5 2.5-2.5h6q1.1 0 2 .9l8.2 8.2q1.6 1.6 0 3.2l-6.4 6.4q-1.6 1.6-3.2 0L3.4 13q-.9-.9-.9-2Zm6.8 2.5a1.8 1.8 0 1 0-3.6 0 1.8 1.8 0 0 0 3.6 0Z"/>'],
- 'book':['教育','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 5Q6 2.8 11 5v15Q6 17.8 2 20Zm11 0q5-2.2 9 0v15q-4-2.2-9 0Z"/>'],
- 'school':['教育','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.7 8.4q-1-.6 0-1.2l9.4-4.3q.9-.4 1.8 0l9.4 4.3q1 .6 0 1.2l-9.4 4.3q-.9.4-1.8 0ZM5 12l7 3.1 7-3.1v4.7c-3.3 3.3-10.7 3.3-14 0Zm16-1 1.5-.7v7.6H21Z"/>'],
- 'medical':['卫生保健','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9 4q0-2 2-2h2q2 0 2 2v5h5q2 0 2 2v2q0 2-2 2h-5v5q0 2-2 2h-2q-2 0-2-2v-5H4q-2 0-2-2v-2q0-2 2-2h5Z"/>'],
- 'shield':['保险','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 2C15 4 18 4.8 21 5.2V11c0 5-3.4 8.7-9 11-5.6-2.3-9-6-9-11V5.2C6 4.8 9 4 12 2Zm-5.3 9.8 4 4 6.8-6.9-1.5-1.5-5.3 5.4-2.5-2.5Z"/>'],
- 'chart':['投资','<g fill="none" stroke="currentColor" stroke-width="2.35"><path d="M3 4v14q0 2 2 2h16M7 14l4-5 4 3 6-7m-5 0h5v5"/></g>'],
- 'homecoin':['租金','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 11 12 2l10 9h-2v8q0 2-2 2H6q-2 0-2-2v-8Zm5.8-.5 2.6 3H9V15h2v1H9v1.5h2V19h2v-1.5h2V16h-2v-1h2v-1.5h-1.4l2.6-3h-2.6L12 12.6l-1.6-2.1Z"/>'],
- 'phone':['数码','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 5q0-3.5 3.5-3.5h7Q19 1.5 19 5v14q0 3.5-3.5 3.5h-7Q5 22.5 5 19Zm2 0v14q0 1.5 1.5 1.5h7Q17 20.5 17 19V5q0-1.5-1.5-1.5h-1Q14.5 5 13 5h-2Q9.5 5 9.5 3.5h-1Q7 3.5 7 5Zm3 12.5h4a.8.8 0 1 1 0 1.6h-4a.8.8 0 0 1 0-1.6Z"/>'],
- 'game':['娱乐','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7 5.2q5 1.2 10 0c3-.4 4.3 2.6 5.2 7.2 1.4 7.7-1.6 9-6.8 3.3H8.6c-5.2 5.7-8.2 4.4-6.8-3.3C2.7 7.8 4 4.8 7 5.2ZM6.1 8v1.9H4.2v1.8h1.9v1.9h1.8v-1.9h1.9V9.9H7.9V8Zm12 1.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM15 11a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/>'],
- 'bottle':['酒水','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 3Q6 2 7 2h10q1 0 1 1l1 6a7 7 0 0 1-6 7v3.4l3.4.7q1.5.5.7 1.9H6.9q-.8-1.4.7-1.9l3.4-.7V16a7 7 0 0 1-6-7Zm2 1-1 5q3-2 5 0t5 0l-1-5Z"/>'],
- 'baby':['育儿','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 2a9.3 9.3 0 0 1 9 7.5q4 3-.5 6.1a9.3 9.3 0 0 1-17 0Q-1 12.5 3 9.5A9.3 9.3 0 0 1 12 2Zm-2 2q0 3.8 3 3a1 1 0 0 0 0-1.9Q12 6 12 4ZM7 11.5a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 0 0-2.6 0Zm7.4 0a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 0 0-2.6 0ZM8 15q4 6 8 0l-1.5-.9q-2.5 4-5 0Z"/>'],
- 'calendar':['日程','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3 7q0-3 3-3h1V3a1 1 0 0 1 2 0v1h6V3a1 1 0 0 1 2 0v1h1q3 0 3 3v11q0 3.5-3.5 3.5h-11Q3 21.5 3 18Zm2 2v9q0 1.5 1.5 1.5h11Q19 19.5 19 18V9Zm2 2h2v2H7Zm4 0h2v2h-2Zm4 0h2v2h-2Zm-8 4h2v2H7Zm4 0h2v2h-2Z"/>'],
- 'bank':['银行','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 7.4 11.2 2q.8-.5 1.6 0L22 7.4q1.2 1-.2 1.6H2.2Q.8 8.4 2 7.4Zm11.3-1.5a1.3 1.3 0 1 0-2.6 0 1.3 1.3 0 1 0 2.6 0ZM4 10.5h2.7v7.4H4Zm4.4 0H11v7.4H8.4Zm4.6 0h2.6v7.4H13Zm4.3 0H20v7.4h-2.7ZM3 19.4h18a1.2 1.2 0 0 1 0 2.4H3a1.2 1.2 0 0 1 0-2.4Z"/>'],
- 'credit':['卡片','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.5 7.5q0-3 3-3h15q3 0 3 3v1h-21Zm0 3.4h21v5.6q0 3-3 3h-15q-3 0-3-3Zm3 3.6v2h6v-2Z"/>'],
- 'percent':['优惠','<g fill="none" stroke="currentColor" stroke-width="2.35"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="3.15"/><circle cx="17" cy="17" r="3.15"/></g>'],
- 'handcoin':['红包','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 5q0-3 3-3h10q3 0 3 3v1l-5.3 2.5a3.5 3.5 0 0 0-5.4 0L4 6Zm0 3 4.4 2q0 4.4 3.6 4.4t3.6-4.4L20 8v11q0 3-3 3H7q-3 0-3-3Zm6.1 2.8a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0"/>'],
- 'transfer':['转账','<g fill="none" stroke="currentColor" stroke-width="2.35"><path d="M3 7.2h18M16 2.7l5 4.5-5 4.4M21 16.8H3m5 4.5-5-4.5 5-4.4"/></g>'],
- 'tax':['税费','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2Zm8.5 0v3q0 .8.8.8h3ZM7.8 9.3l3 3.6H9v1.5h2v1.2H9v1.5h2V19h2v-1.9h2v-1.5h-2v-1.2h2v-1.5h-1.8l3-3.6h-2.5L12 11.7l-1.7-2.4Z"/>'],
- 'question':['其他','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>'],
- 'building':['房屋','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.5 4.5Q4.5 2 7 2h10q2.5 0 2.5 2.5V22H14v-5h-4v5H4.5ZM8 5v2.4h2.5V5Zm5.5 0v2.4H16V5ZM8 10.7v2.4h2.5v-2.4Zm5.5 0v2.4H16v-2.4Z"/>'],
- 'package':['日用品','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.2 6.3 7 4.5l8.8 4.9-3.8 1.9ZM9 3.4l3-1.6 8.8 4.5-3 2ZM2 8l9 4.9v9.3l-8-4.4q-1-.5-1-1.5Zm11 4.9 9-4.9v8.3q0 1-1 1.5l-8 4.4Z"/>'],
- 'sparkles':['美容','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10 3c1.8 7.5 2 7.8 8.6 9.4q1.5.6 0 1.2C12 15.2 11.8 15.5 10 22q-.5 1-1 0c-1.6-6.5-2-6.8-8-8.4q-1-.6 0-1.2C7 10.8 7.4 10.5 9 3q.5-1.5 1 0ZM19 .9c.6 3.1 1.4 4 4.5 4.6-3.1.9-3.9 1.6-4.5 4.7-.8-3.1-1.3-3.8-4.5-4.7C17.7 4.9 18.2 4 19 .9Z"/>'],
- 'cash':['现金','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.5 7q0-2.5 2.5-2.5h16q2.5 0 2.5 2.5v10q0 2.5-2.5 2.5H4q-2.5 0-2.5-2.5ZM8 12a4 4.6 0 1 0 8 0 4 4.6 0 1 0-8 0Zm-4.5 0a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0Zm14.5 0a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0Z"/>'],
+ 'utensils':['餐饮','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.6 2.3a.97.97 0 0 1 1.9.2l-.1 5a.7.7 0 1 0 1.4 0V2.1a.95.95 0 0 1 1.9 0v5.4a.7.7 0 0 0 1.4 0l-.1-5a.97.97 0 0 1 1.9-.2l.5 6.3q.2 3.1-3.2 4.5l.3 7.8a1.75 1.75 0 0 1-3.5 0l.3-7.8q-3.4-1.4-3.2-4.5ZM18.7 1.9C16.1 4.4 14.5 9 14.5 13q0 1.6 1.6 1.6h1.3l-.2 6.2a1.7 1.7 0 1 0 3.4 0V3q0-2.8-1.9-1.1Z"/>'],
+ 'cloche':['外出就餐','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9.8 4.3Q9.8 3.2 11 3.2h2q1.2 0 1.2 1.1 0 .9-1.1 1.1v.9a9.8 9.8 0 0 1 8.6 9q.08 1.1-1.1 1.1H3.4q-1.2 0-1.1-1.1a9.8 9.8 0 0 1 8.6-9v-.9q-1.1-.2-1.1-1.1ZM6 12.4a1 1 0 0 0 1.82.83 5.7 5.7 0 0 1 2.66-2.7 1 1 0 1 0-.86-1.8A7.8 7.8 0 0 0 6 12.4ZM2 18h20q1.4 0 .65 1.2Q21.6 21 19.7 21H4.3q-1.9 0-2.95-1.8Q.6 18 2 18Z"/>'],
+ 'tray':['食堂','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.7 3H19.3Q23 3 23 6.7v10.6q0 3.7-3.7 3.7H4.7Q1 21 1 17.3V6.7Q1 3 4.7 3ZM5 5.5Q3.5 5.5 3.5 7v1.5Q3.5 10 5 10h3.2q1.5 0 1.5-1.5V7q0-1.5-1.5-1.5ZM5 12Q3.5 12 3.5 13.5V17q0 1.5 1.5 1.5h3.2q1.5 0 1.5-1.5v-3.5Q9.7 12 8.2 12ZM13.6 5.5Q12 5.5 12 7.1v9.8q0 1.6 1.6 1.6h5.3q1.6 0 1.6-1.6V7.1q0-1.6-1.6-1.6Z"/>'],
+ 'basket':['食品杂货','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6.6 8 10 3.1a1.2 1.2 0 1 0-2-1.3L3.8 8H2.5a1.5 1.5 0 0 0 0 3h.2l1.9 8.2Q5.1 22 8 22h8q2.9 0 3.4-2.8l1.9-8.2h.2a1.5 1.5 0 0 0 0-3h-1.3L16 1.8a1.2 1.2 0 1 0-2 1.3L17.4 8ZM7 13l.6 5a1 1 0 1 0 2-.25l-.6-5A1 1 0 1 0 7 13Zm4-.1v5a1 1 0 1 0 2 0v-5a1 1 0 1 0-2 0Zm4-.15-.6 5a1 1 0 0 0 2 .25l.6-5a1 1 0 0 0-2-.25Z"/>'],
+ 'delivery':['外卖','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9 7a5.1 5.1 0 0 1 10.2 0h.6q1.7 0 1.9 1.9l1.1 10.3q.2 2.8-2.5 2.8H8q-2.8 0-2.5-2.8L6.6 8.9Q6.8 7 8.5 7Zm2.2 0H17a2.9 2.9 0 0 0-5.8 0ZM10 14.6c1.6 4.2 6.8 4.2 8.4 0a1.05 1.05 0 0 0-1.95-.8c-.9 2.5-3.6 2.5-4.5 0a1.05 1.05 0 0 0-1.95.8ZM1.5 9h3.4l-.23 2.1H1.5a1.05 1.05 0 1 1 0-2.1ZM2.5 13h1.98l-.22 2.1H2.5a1.05 1.05 0 1 1 0-2.1Z"/>'],
+ 'bowl':['正餐','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2.3 10.5h19.4q1.3 0 1.1 1.2c-.7 4.1-3.5 6.9-7 8.1v.7q0 1.3-1.3 1.3h-5q-1.3 0-1.3-1.3v-.7c-3.5-1.2-6.3-4-7-8.1q-.2-1.2 1.1-1.2ZM5.2 8.8 18.8 1.6a1.14 1.14 0 1 1 1 2.05L9.1 8.8ZM14.1 8.8l6.5-2.45a1.13 1.13 0 1 1 .71 2.15l-.9.3Z"/>'],
  'fork':['早餐','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.5 12C-1 8 3.7 3 12 3s13 5 7.5 9v6.2Q19.5 21 17 21H7q-2.5 0-2.5-2.8ZM7 9q4-2.3 10 0l.7-1.7q-6.5-2.8-11.4 0Z"/>'],
+ 'coffee':['咖啡','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3 6Q2 6 2 7v5q0 5.5 5.5 5.5h4.8q3.5 0 5.1-3.5h1a4 4 0 0 0 0-8ZM18 8h.4a2 2 0 0 1 0 4H18ZM3 19h16a1.1 1.1 0 0 1 0 2.2H3A1.1 1.1 0 0 1 3 19Z"/>'],
+ 'tea':['奶茶','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.4 6.3h9l1.2-3.7q.3-.8 1.2-.9l3.3-.6a1.1 1.1 0 0 1 .4 2.2l-3 .6-.7 2.4h3.8a1.25 1.25 0 0 1 0 2.5H4.4a1.25 1.25 0 0 1 0-2.5Zm.7 4.1h13.8l-1.4 10Q17.3 22.5 15 22.5H9q-2.3 0-2.5-2.1Zm4.1 4a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Zm3.8 2.7a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Zm-4.7 1.3a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Z"/>'],
+ 'cake':['甜点','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.5 9Q3.5 7 6 7h4.9V5.9Q8.7 4 12 1q3.3 3 1.1 4.9V7H18q2.5 0 2.5 2v2q-1.9-1.5-4.3.1-2 1.3-4.2 0-2.3-1.5-4.4 0Q5.5 12.5 3.5 11Zm0 4.2q2.1 1.3 4.7-.2 1.6-1.1 3.4 0 2.7 1.6 5.3 0 2-1.2 3.6.3V19h1a1.25 1.25 0 0 1 0 2.5h-19a1.25 1.25 0 0 1 0-2.5h1Z"/>'],
+ 'fruit':['水果','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12.2 7.9C8.5 5.6 3.5 6.8 3.5 12c0 4.7 3.3 10.5 6.1 10.5 1.2 0 1.5-.7 2.6-.7 1 0 1.6.7 2.6.7 2.7 0 6-5.8 6-10.5 0-5.2-4.8-6.4-8.6-4.1ZM12.4 6C12 2.5 15 .8 18.4 1c-.2 3.7-2.8 5.2-6 5ZM7.2 1.7a1.1 1.1 0 0 0-.4 2.1q1.6.4 2.1 1.7l1.9.6Q10.7 2.7 7.2 1.7Z"/>'],
+ 'bottle':['酒水','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 3Q6 2 7 2h10q1 0 1 1l1 6a7 7 0 0 1-6 7v3.4l3.4.7q1.5.5.7 1.9H6.9q-.8-1.4.7-1.9l3.4-.7V16a7 7 0 0 1-6-7Zm2 1-1 5q3-2 5 0t5 0l-1-5Z"/>'],
+ 'bus':['公交','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 4.3h16q3 0 3 3v9q0 1.6-1.6 1.6H21a3.2 3.2 0 0 0-6.4 0H9.4a3.2 3.2 0 0 0-6.4 0h-.4Q1 17.9 1 16.3v-9q0-3 3-3Zm.3 2.5q-1 0-1 1V12H8V6.8ZM10 6.8V12h4.1V6.8Zm6.1 0V12h4.6V7.8q0-1-1-1ZM4.4 18.3a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0Zm11.6 0a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0Z"/>'],
  'train':['地铁','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 7q0-5 5-5h6q5 0 5 5v7q0 3-3 4l3 4h-3l-1.4-2h-7l-1.4 2H4l3-4q-3-1-3-4Zm2.2 0v3q0 1 1 1h9.6q1 0 1-1V7q0-1.5-1.5-1.5H7.7Q6.2 5.5 6.2 7Zm0 7.5a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Zm9 0a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Z"/>'],
+ 'rail':['高铁','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.3 12.7Q8.8 5.1 17.2 3h4.4q1.3 0 1.3 1.3V15q0 1.3-1.3 1.3H4q-3.1 0-1.3-2.1ZM7.2 12h5.4l4.9-6q-5.4.9-10.3 6Zm9.1-1.4a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0ZM2 18.5h20a1.2 1.2 0 1 1 0 2.4H2a1.2 1.2 0 1 1 0-2.4Z"/>'],
+ 'taxi':['打车','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9 4.8V3.3Q9 2 10.3 2h3.4Q15 2 15 3.3v1.5h.7q2.5 0 3.2 2.4l1.1 3.6h1.5a1.17 1.17 0 0 1 0 2.34l.4.7q.3.6.3 2v4a1.8 1.8 0 0 1-3.6 0v-.8H5.4v.8a1.8 1.8 0 0 1-3.6 0v-4q0-1.4.3-2l.4-.7a1.17 1.17 0 0 1 0-2.34H4l1.1-3.6q.7-2.4 3.2-2.4ZM6.5 11h11l-.9-3q-.3-1-1.3-1H8.7q-1 0-1.3 1ZM5 15a1.4 1.4 0 1 0 2.8 0A1.4 1.4 0 1 0 5 15Zm11.2 0a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0-2.8 0Z"/>'],
+ 'car':['汽车','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.2 9.7 5.6 6q.7-2 3-2h6.8q2.3 0 3 2l1.4 3.7h1.4a1 1 0 0 1 .4 1.95l-.8.3Q22 13 22 14.5v4.7a1.6 1.6 0 0 1-3.2 0v-.7H5.2v.7a1.6 1.6 0 0 1-3.2 0v-4.7q0-1.5 1.2-2.55l-.8-.3a1 1 0 0 1 .4-1.95Zm2.2 1h11.2l-1.2-3.5Q16 6 15 6H9q-1 0-1.4 1.2ZM5.5 13.5a1.2 1.2 0 1 0 0 2.4h1.4a1.2 1.2 0 0 0 0-2.4ZM17 13.5a1.2 1.2 0 1 0 0 2.4h1.4a1.2 1.2 0 0 0 0-2.4Z"/>'],
+ 'park':['停车','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 2h12q4 0 4 4v12q0 4-4 4H6q-4 0-4-4V6q0-4 4-4ZM8 17.5a1.35 1.35 0 1 0 2.7 0v-2.9h2.2c6.8 0 6.8-9.5 0-9.5H9.5Q8 5.1 8 6.6Zm2.7-5.4V7.6h2.1c3.2 0 3.2 4.5 0 4.5Z"/>'],
+ 'fuel':['加油','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2.5 5.5q0-3 3-3h6q3 0 3 3V11h.7q3.1 0 3.1 3.1v3q0 1 1 1t1-1V10a3 3 0 0 1-2-4.5l-1.4-1.4a1.06 1.06 0 0 1 1.5-1.5l3 3q1 1 1 2.6v8.9q0 3.2-3.1 3.2t-3.1-3.2v-3q0-1-1-1h-.7v6.7h.4a1.1 1.1 0 1 1 0 2.2H2.1a1.1 1.1 0 1 1 0-2.2h.4ZM5 6v3q0 1 1 1h5q1 0 1-1V6q0-1-1-1H6Q5 5 5 6Z"/>'],
+ 'road':['路桥','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 4.4Q6.3 3 7.8 3h3.3v3.6h1.8V3h3.3q1.5 0 1.8 1.4l4.8 14.4q.7 2.2-1.6 2.2h-7.6l-.2-4.3h-2.8l-.2 4.3H2.8q-2.3 0-1.6-2.2Zm5 5-.3 4.7h2.6L13 9.4Z"/>'],
+ 'bike':['骑行','<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.2" cy="15.8" r="4"/><circle cx="18.8" cy="15.8" r="4"/><path d="m5.2 15.8 3.9-7.4h7.2l-4.6 7.4H5.2Zm6.5 0L7.8 5.6M6 5.6h4m3.7-1.9h1.9l3.2 12.1"/></g>'],
+ 'wheel':['车配件','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.5 12a10.5 10.5 0 1 0 21 0 10.5 10.5 0 1 0-21 0Zm2.8-1.5a7.85 7.85 0 0 1 15.4 0Q12 9 4.3 10.5Zm.1 2.3Q9 13.4 10.5 19.7a7.85 7.85 0 0 1-6.1-6.9Zm15.2 0a7.85 7.85 0 0 1-6.1 6.9Q15 13.4 19.6 12.8ZM10.7 13a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Z"/>'],
+ 'tools':['维修','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M21.6 5.9A6.5 6.5 0 0 1 14 14.3l-6.9 7a3.1 3.1 0 0 1-4.4-4.4l7-6.9a6.5 6.5 0 0 1 8.4-7.6L14 6.5l.9 2.6 2.6.9ZM3.8 19a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0Z"/>'],
+ 'key':['租用','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9.6 15a7 7 0 1 1 4.7-4.6L22 18v4h-4v-2.6h-3v-2.7h-3.7ZM5 7a2.1 2.1 0 1 0 4.2 0A2.1 2.1 0 1 0 5 7Z"/>'],
+ 'plane':['旅行','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10.4 8V5c0-4.9 3.2-4.9 3.2 0v3l8.2 5q.6.4.6 1.1v.9q0 .7-.9.5l-8-2.6-.3 5.3 2.8 2q.6.5.4 1.5l-4.4-1-4.4 1q-.2-1 .4-1.5l2.8-2-.3-5.3-8 2.6q-.9.2-.9-.5v-.9q0-.7.6-1.1Z"/>'],
+ 'suitcase':['旅行箱','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8 5V4q0-3 3-3h2q3 0 3 3v1h2q3.5 0 3.5 3.5v9Q21.5 21 18 21v.8a1.2 1.2 0 1 1-2.4 0V21H8.4v.8a1.2 1.2 0 1 1-2.4 0V21q-3.5 0-3.5-3.5v-9Q2.5 5 6 5Zm2 0h4V4q0-1-1-1h-2q-1 0-1 1ZM7 9.5v7a1 1 0 0 0 2 0v-7a1 1 0 0 0-2 0Zm8 0v7a1 1 0 0 0 2 0v-7a1 1 0 0 0-2 0Z"/>'],
+ 'bed':['住宿','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 4a1.3 1.3 0 0 1 1.3 1.3V13H11V8q0-1.5 1.5-1.5H18q5 0 5 5v7.2a1.3 1.3 0 1 1-2.6 0V17H3.3v1.7a1.3 1.3 0 0 1-2.6 0V5.3Q.7 4 2 4Zm2.5 5.1a2.65 2.65 0 1 0 5.3 0 2.65 2.65 0 1 0-5.3 0Z"/>'],
+ 'house':['住房','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 10.2 10.6 3q1.4-1.2 2.8 0L17 6V4.6c0-.8.3-1 1-1h1q1 0 1 1v4l2 1.6a1.2 1.2 0 0 1-1.5 1.9L20 12v7q0 2-2 2h-3q-1 0-1-1v-5q0-1-1-1h-2q-1 0-1 1v5q0 1-1 1H6q-2 0-2-2v-7l-.5.2A1.2 1.2 0 0 1 2 10.2Z"/>'],
+ 'homecoin':['房租','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 11 12 2l10 9h-2v8q0 2-2 2H6q-2 0-2-2v-8Zm5.8-.5 2.6 3H9V15h2v1H9v1.5h2V19h2v-1.5h2V16h-2v-1h2v-1.5h-1.4l2.6-3h-2.6L12 12.6l-1.6-2.1Z"/>'],
+ 'sofa':['家具','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 9V7q0-3 3-3h10q3 0 3 3v2q-3 0-3 3.5v1H7v-1Q7 9 4 9ZM1 12.4a2.1 2.1 0 0 1 4.2 0v2.9h13.6v-2.9a2.1 2.1 0 0 1 4.2 0v4.1q0 2.5-2.5 2.5V20a1.25 1.25 0 0 1-2.5 0v-1H6v1a1.25 1.25 0 0 1-2.5 0v-1Q1 19 1 16.5Z"/>'],
+ 'lamp':['家饰','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7.2 3.8Q7.7 2 9.5 2h5q1.8 0 2.3 1.8l3.6 8.5Q21 14 19.2 14H13.3v5.7H17a1.2 1.2 0 1 1 0 2.4H7a1.2 1.2 0 1 1 0-2.4h3.7V14H7.5v2.4a1 1 0 0 1-2 0V14h-.7Q3 14 3.6 12.3Z"/>'],
+ 'hammer':['修缮','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5.8 5Q11-1 16 4l6 6q1 1 0 2l-2.8 2.8q-1 1-2 0l-6.3-6.3Q8 5.6 5.8 6q-1 .1 0-1Zm3.9 4.8L13 13l-8.5 8.5a2.3 2.3 0 1 1-3.2-3.3Z"/>'],
+ 'washing':['家电','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6.5 1.5h11q3 0 3 3v15q0 3-3 3h-11q-3 0-3-3v-15q0-3 3-3ZM6 5q0 1 1 1h3a1 1 0 0 0 0-2H7Q6 4 6 5Zm9.5 0a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0ZM6 13.8a6 6 0 1 0 12 0 6 6 0 1 0-12 0Zm2.1 0q1.6-1.5 3.9 0t3.9 0a3.9 3.9 0 1 1-7.8 0Z"/>'],
+ 'package':['日用品','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2.5 10h19q1.5 0 1.5 1.5v7.1q0 2.4-2.4 2.4H3.4Q1 21 1 18.6v-7.1Q1 10 2.5 10ZM6 13.3q0 1 1 1h10a1 1 0 1 0 0-2H7q-1 0-1 1ZM7.6 8.4C7 5.8 5.4 4.3 4 3.4 10.3.9 11.2 5.3 14.6 3.6L19 2q-2.2 3.4-2.6 6.4Z"/>'],
+ 'drop':['水费','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1.3c-.7 0-1.1.6-1.8 1.5C7.7 6.1 4 10.3 4 14.4a8 8 0 0 0 16 0c0-4.1-3.7-8.3-6.2-11.6-.7-.9-1.1-1.5-1.8-1.5ZM7 14.2a1.05 1.05 0 0 1 2.1-.1q.15 2.4 2.5 3.05a1.05 1.05 0 0 1-.46 2.05Q7.5 18.4 7 14.2Z"/>'],
+ 'bolt':['用电','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M14.4 1.6a1.1 1.1 0 0 1 1.9 1L14 10h5.3q2.2 0 .85 1.9L9.7 22.4a1.15 1.15 0 0 1-1.96-1L10 14H4.7q-2.2 0-.85-1.9Z"/>'],
+ 'flame':['燃气','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M11.1 1C11.5 6 5 7 4.2 13.1 3.3 19 7.7 22 10 22.2c-2.6-4.3.8-6.1 2.8-9.4 1.3 4 4.4 5.5 1.1 9.4 7-1.43 8.7-9.7 4.3-14.8q-.3 2.3-2 3.3Q16.6 4.4 11.1 1Z"/>'],
+ 'wifi':['网络','<g stroke="currentColor" fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M2.1 8q9.9-8.5 19.8 0m-16.3 4q6.4-5.6 12.8 0m-9.3 3.8q2.9-2.6 5.8 0"/><circle cx="12" cy="19.6" r="1.75" fill="currentColor" stroke="none"/></g>'],
+ 'call':['通讯','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.2 3.2Q5.9 1.1 7 2.9l2.2 4Q10 8.5 8.5 9.8L7.4 11q1.5 3.4 5.6 5.6l1.2-1.1q1.3-1.5 2.9-.7l4 2.2q1.8 1.1-.3 3.8Q19.4 23 15 21.4 6.4 18.3 2.6 9 1 4.6 3.2 3.2Z"/>'],
+ 'receipt':['账单','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 4q0-2 2-2h10q2 0 2 2v17q0 1-1 .6l-2.5-1.7-3.5 2-3.5-2L6 21.6q-1 .4-1-.6ZM8 6v1.8h8V6Zm0 4v1.8h8V10Zm0 4v1.8h5V14Z"/>'],
+ 'building':['房屋','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.5 4.5Q4.5 2 7 2h10q2.5 0 2.5 2.5V22H14v-5h-4v5H4.5ZM8 5v2.4h2.5V5Zm5.5 0v2.4H16V5ZM8 10.7v2.4h2.5v-2.4Zm5.5 0v2.4H16v-2.4Z"/>'],
+ 'credit':['卡片','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.5 7.5q0-3 3-3h15q3 0 3 3v1h-21Zm0 3.4h21v5.6q0 3-3 3h-15q-3 0-3-3Zm3 3.6v2h6v-2Z"/>'],
+ 'terminal':['刷卡机','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 1.6h12q3 0 3 3v15q0 3-3 3H6q-3 0-3-3v-15q0-3 3-3Zm1 3q-1 0-1 1v3.1q0 1 1 1h10q1 0 1-1V5.6q0-1-1-1Zm-1 9a1.22 1.22 0 1 0 2.44 0A1.22 1.22 0 1 0 6 13.6Zm4.8 0a1.22 1.22 0 1 0 2.44 0 1.22 1.22 0 1 0-2.44 0Zm4.8 0a1.22 1.22 0 1 0 2.44 0 1.22 1.22 0 1 0-2.44 0ZM6 18a1.22 1.22 0 1 0 2.44 0A1.22 1.22 0 1 0 6 18Zm6 1.12h5a1.12 1.12 0 1 0 0-2.24h-5a1.12 1.12 0 1 0 0 2.24Z"/>'],
+ 'cardin':['结算','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 2h16q2.4 0 2.4 2.4v4.2q0 2.4-2.4 2.4h-5V7.5q0-3-3-3t-3 3V11H4q-2.4 0-2.4-2.4V4.4Q1.6 2 4 2Zm0 4.5a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0Zm13.8 0a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0Zm-7.1 1a1.3 1.3 0 1 1 2.6 0v9.9l3.1-3.1a1.3 1.3 0 0 1 1.8 1.9l-5.3 5.2a1.3 1.3 0 0 1-1.8 0l-5.3-5.2a1.3 1.3 0 0 1 1.8-1.9l3.1 3.1Z"/>'],
+ 'cashback':['返现','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.5 3h15Q23 3 23 6.5V7H1v-.5Q1 3 4.5 3ZM1 9.4h22v6.1q0 3.5-3.5 3.5H19v-2.2a4.9 4.9 0 0 0-4.9-4.9H11l-1.2-1a2 2 0 0 0-2.8.2l-4 3.8a2.7 2.7 0 0 0-.7 3.4Q1 17.4 1 15.5Zm8.6 6.5h3.5q4.4 0 4.4 4.2c0 1.3-.2 2.2-.7 2.2-.6 0-1-3.3-4.8-3.3H9.6v2.7q0 1-1 .4L4 18q-.7-.6 0-1.3l4.6-4.1q1-.7 1 .3Z"/>'],
+ 'percent':['优惠','<g fill="none" stroke="currentColor" stroke-width="2.35"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="3.15"/><circle cx="17" cy="17" r="3.15"/></g>'],
+ 'wallet':['工资','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2.2 6.5q0-1.7 2.4-2.2L16.4 2q2.1-.4 2.1 1.7v.9L5.7 6.8h13.5q2.8 0 2.8 2.8v1.1h-5.3a3.7 3.7 0 0 0 0 7.4H22v.8q0 3-3 3H5.3q-3.1 0-3.1-3.1Zm14.4 6h5.6q.9 0 .9.9v2q0 .9-.9.9h-5.6a1.9 1.9 0 0 1 0-3.8Zm-.6 1.9a.85.85 0 1 0 1.7 0 .85.85 0 1 0-1.7 0Z"/>'],
+ 'coins':['资金','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10 2a8 8 0 1 0 0 16 8 8 0 1 0 0-16Zm-3 4h2l1 2 1-2h2l-2 3h1.6v1.4h-1.7v1h1.7v1.4h-1.7v1.8H9.1v-1.8H7.4v-1.4h1.7v-1H7.4V9H9ZM7.9 19.4A9.6 9.6 0 0 0 19.4 7.9 8.1 8.1 0 0 1 7.9 19.4Z"/>'],
+ 'chart':['收益','<path fill="currentColor" stroke="none" d="M2 17q0-1 1-1h3q1 0 1 1v4q0 1-1 1H3q-1 0-1-1Zm7.5-3q0-1 1-1h3q1 0 1 1v7q0 1-1 1h-3q-1 0-1-1ZM17 11q0-1 1-1h3q1 0 1 1v10q0 1-1 1h-3q-1 0-1-1Z"/><path stroke-width="2.4" d="m3 12 5.2-5.2 3.3 2.4L20 2.7M15 2.7h5.2v4.7"/>'],
+ 'cash':['现金','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.5 7q0-2.5 2.5-2.5h16q2.5 0 2.5 2.5v10q0 2.5-2.5 2.5H4q-2.5 0-2.5-2.5ZM8 12a4 4.6 0 1 0 8 0 4 4.6 0 1 0-8 0Zm-4.5 0a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0Zm14.5 0a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0Z"/>'],
+ 'loan':['借贷','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.5 2h15q3 0 3 3v6q0 3-3 3h-15q-3 0-3-3V5q0-3 3-3Zm4 6a3.5 3.7 0 1 0 7 0 3.5 3.7 0 1 0-7 0ZM4 8a1.25 1.25 0 1 0 2.5 0A1.25 1.25 0 1 0 4 8Zm13.5 0a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0ZM2 16h14v-1q0-1 1-.5l4.7 3.7q.7.6 0 1.2L17 23q-1 .5-1-.5v-1.6H3.4Q1.7 20.9 2 19q.2-.8 1.4-.8H16V18H2Z"/>'],
+ 'claim':['报销','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 5q0-2.5 2.5-2.5h1V4q0 2.8 3 2.8h3q3 0 3-2.8V2.5h1Q20 2.5 20 5v15q0 2.5-2.5 2.5h-11Q4 22.5 4 20ZM9 2.7a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 2.7V4q0 1.2-1.5 1.2h-3Q9 5.2 9 4ZM7.5 15l2.8 2.7a1.2 1.2 0 0 0 1.8-.1l5-6.1a1.2 1.2 0 0 0-1.9-1.5L11 15.2l-1.9-1.9a1.17 1.17 0 0 0-1.6 1.7Z"/>'],
+ 'award':['奖金','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1.7a7.9 7.9 0 1 0 0 15.8 7.9 7.9 0 1 0 0-15.8Zm0 2.6 1.55 3.1 3.4.45-2.5 2.4.6 3.5L12 12.1l-3.05 1.65.6-3.5-2.5-2.4 3.4-.45Zm-6.7 12q2.3 2.3 5.8 2.7L9.3 23l-2.4-2.3-3.7.4Zm13.4 0q-2.3 2.3-5.8 2.7l1.8 4 2.4-2.3 3.7.4Z"/>'],
+ 'gift':['礼物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5.6 8.3C1.1 4.8 6.1-2.7 12 4.5 17.9-2.7 22.9 4.8 18.4 8.3h2.3q1.5 0 1.5 1.5v2.7h-9V8.3h-2.4v4.2h-9V9.8q0-1.5 1.5-1.5Zm4.9-1.7C7.4.8 3.2 7.3 10.5 6.6Zm3 0c7.3.7 3.1-5.8 0 0ZM3 14.4h7.8v7.5H5.4Q3 21.9 3 19.5Zm10.2 0H21v5.1q0 2.4-2.4 2.4h-5.4Z"/>'],
+ 'giftcard':['礼品卡','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 4h3.1v4.4H1V7q0-3 3-3ZM9.4 4H20q3 0 3 3v1.4H9.4ZM1 10.7H7.1V20H4q-3 0-3-3Zm8.4 0H23V17q0 3-3 3H9.4Zm8.1 2.5c-2.4-2.6-6.2 1.2 0 4.4 6.2-3.2 2.4-7 0-4.4Z"/>'],
+ 'handcoin':['红包','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 5q0-3 3-3h10q3 0 3 3v1l-5.3 2.5a3.5 3.5 0 0 0-5.4 0L4 6Zm0 3 4.4 2q0 4.4 3.6 4.4t3.6-4.4L20 8v11q0 3-3 3H7q-3 0-3-3Zm6.1 2.8a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0"/>'],
+ 'flower':['鲜花','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 5C8-2 1 5 6 9-2 9 .5 18 7 15c-4 7 6 10 5 2 2 8 11 4 5-2 8 3 9-7 1-6 5-5-3-11-6-4Zm-3 6.8a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/>'],
+ 'ring':['婚礼','<g stroke="currentColor" stroke-width="2.7" fill="none"><circle cx="8.2" cy="13" r="6.2"/><circle cx="15.8" cy="13" r="6.2"/></g><path stroke="none" fill="currentColor" d="M4.7 2.9 6.2 1h4l1.5 1.9-3.5 3.5Z"/>'],
+ 'baby':['育儿','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 2a9.3 9.3 0 0 1 9 7.5q4 3-.5 6.1a9.3 9.3 0 0 1-17 0Q-1 12.5 3 9.5A9.3 9.3 0 0 1 12 2Zm-2 2q0 3.8 3 3a1 1 0 0 0 0-1.9Q12 6 12 4ZM7 11.5a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 0 0-2.6 0Zm7.4 0a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 0 0-2.6 0ZM8 15q4 6 8 0l-1.5-.9q-2.5 4-5 0Z"/>'],
+ 'support':['抚养','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 4.1C8-1 1.7 4.9 12 11.3 22.3 4.9 16-1 12 4.1ZM1.5 15.8l4-2.1q2.5-1.5 5.5-.5l3.6 1.2c1.9.8 1.1 3.2-.9 2.7l-3.1-.7q-1.5-.1-.7 1.2l4.2.9q1.8.3 3.2-2.1l3.8-2.6c2-1.3 3 .7 1.7 2.1l-6 5q-1.9 1.3-4.7.8L6 20.3l-4.5 1.1Z"/>'],
+ 'bank':['银行','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 7.4 11.2 2q.8-.5 1.6 0L22 7.4q1.2 1-.2 1.6H2.2Q.8 8.4 2 7.4Zm11.3-1.5a1.3 1.3 0 1 0-2.6 0 1.3 1.3 0 1 0 2.6 0ZM4 10.5h2.7v7.4H4Zm4.4 0H11v7.4H8.4Zm4.6 0h2.6v7.4H13Zm4.3 0H20v7.4h-2.7ZM3 19.4h18a1.2 1.2 0 0 1 0 2.4H3a1.2 1.2 0 0 1 0-2.4Z"/>'],
+ 'tax':['税费','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2Zm8.5 0v3q0 .8.8.8h3ZM7.8 9.3l3 3.6H9v1.5h2v1.2H9v1.5h2V19h2v-1.9h2v-1.5h-2v-1.2h2v-1.5h-1.8l3-3.6h-2.5L12 11.7l-1.7-2.4Z"/>'],
+ 'shield':['保险','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 2C15 4 18 4.8 21 5.2V11c0 5-3.4 8.7-9 11-5.6-2.3-9-6-9-11V5.2C6 4.8 9 4 12 2Zm-5.3 9.8 4 4 6.8-6.9-1.5-1.5-5.3 5.4-2.5-2.5Z"/>'],
+ 'transfer':['转账','<g fill="none" stroke="currentColor" stroke-width="2.35"><path d="M3 7.2h18M16 2.7l5 4.5-5 4.4M21 16.8H3m5 4.5-5-4.5 5-4.4"/></g>'],
+ 'tag':['标签','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 6.4Q2 4 4.4 4h5.2q1.9 0 3.1 1.3l8.1 8q1.7 1.8 0 3.5l-5.1 5q-1.7 1.7-3.5 0L3.3 13Q2 11.7 2 10ZM5.4 8.7a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0ZM6 2Q6.3 1 8 1h3.5q2.4 0 4.3 2l6.6 6.6Q23.8 11 23 12.5L14 3.9Q12.2 2 10.4 2Z"/>'],
+ 'heart':['健康','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 21.3C10.7 21.3 2 15.1 2 9a5.8 5.8 0 0 1 10-4 5.8 5.8 0 0 1 10 4c0 6.1-8.7 12.3-10 12.3Z"/>'],
+ 'medical':['医疗','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9 4q0-2 2-2h2q2 0 2 2v5h5q2 0 2 2v2q0 2-2 2h-5v5q0 2-2 2h-2q-2 0-2-2v-5H4q-2 0-2-2v-2q0-2 2-2h5Z"/>'],
+ 'health':['医保','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1.4Q16.8 4 21 4.7v6.6q0 7.1-9 11.4-9-4.3-9-11.4V4.7Q7.2 4 12 1.4ZM10.5 7v3h-3a.7.7 0 0 0-.7.7v1.6q0 .7.7.7h3v3q0 .7.7.7h1.6q.7 0 .7-.7v-3h3q.7 0 .7-.7v-1.6q0-.7-.7-.7h-3V7q0-.7-.7-.7h-1.6q-.7 0-.7.7Z"/>'],
+ 'pill':['药品','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.4 20.6a6 6 0 0 1 0-8.5l8.7-8.7a6 6 0 0 1 8.5 8.5l-8.7 8.7a6 6 0 0 1-8.5 0ZM10.7 8l5.3 5.3 3-3a3.75 3.75 0 1 0-5.3-5.3Z"/>'],
+ 'eye':['眼科','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1 11.1Q5.6 4.2 12 4.2t11 6.9q.55.9 0 1.8-4.6 6.9-11 6.9T1 12.9q-.55-.9 0-1.8ZM6.8 12a5.2 5.2 0 1 0 10.4 0 5.2 5.2 0 1 0-10.4 0Zm2.1 0A3.1 3.1 0 1 0 12 8.9Q12.2 12.2 8.9 12Z"/>'],
+ 'tooth':['牙科','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 3.3C4-1.4.9 5 3.8 11.2c1.3 2.5 1 10.7 4 10.7 2.6 0 1.7-8.4 4.2-8.4s1.6 8.4 4.2 8.4c3 0 2.7-8.2 4-10.7C23.1 5 20-1.4 12 3.3ZM5 7.4q0-3.3 3.2-3.3a.92.92 0 0 1 .1 1.84q-1.4 0-1.5 1.54A.9.9 0 1 1 5 7.4Z"/>'],
+ 'sparkles':['美容','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10 3c1.8 7.5 2 7.8 8.6 9.4q1.5.6 0 1.2C12 15.2 11.8 15.5 10 22q-.5 1-1 0c-1.6-6.5-2-6.8-8-8.4q-1-.6 0-1.2C7 10.8 7.4 10.5 9 3q.5-1.5 1 0ZM19 .9c.6 3.1 1.4 4 4.5 4.6-3.1.9-3.9 1.6-4.5 4.7-.8-3.1-1.3-3.8-4.5-4.7C17.7 4.9 18.2 4 19 .9Z"/>'],
+ 'pump':['护理','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8 1.6h7.4q1.2 0 2.1.9l1.4 1.4a1.1 1.1 0 0 1-1.6 1.6l-1.5-1.4H13v2h-3V4.1H8a1.25 1.25 0 0 1 0-2.5Zm-.5 6.2h8q3 0 3 3v9.1q0 2.3-2.3 2.3H6.8q-2.3 0-2.3-2.3v-9.1q0-3 3-3Zm4 2.7c-1.2 1.8-2.9 3.4-2.9 5a2.9 2.9 0 0 0 5.8 0c0-1.6-1.7-3.2-2.9-5Z"/>'],
+ 'sport':['健身','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 5q0-1.3 1.5-1.3T8 5v5.3h8V5q0-1.3 1.5-1.3T19 5v14q0 1.3-1.5 1.3T16 19v-5.3H8V19q0 1.3-1.5 1.3T5 19ZM1 8a1.3 1.3 0 0 1 2.6 0v8A1.3 1.3 0 0 1 1 16Zm19.4 0A1.3 1.3 0 0 1 23 8v8a1.3 1.3 0 0 1-2.6 0Z"/>'],
+ 'ball':['体育','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9.3 2.1a10.4 10.4 0 0 0-7.2 7.2q6.5.2 7.2-7.2ZM1.8 11.3a10.4 10.4 0 0 0 2.1 7L18.3 3.9a10.4 10.4 0 0 0-7-2.1q-.8 9-9.5 9.5Zm20.4 1.4a10.4 10.4 0 0 0-2.1-7L5.7 20.1a10.4 10.4 0 0 0 7 2.1q.8-9 9.5-9.5Zm-7.5 9.2a10.4 10.4 0 0 0 7.2-7.2q-6.5-.2-7.2 7.2Z"/>'],
+ 'lounge':['休闲','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.5 9.5A10.7 10.7 0 0 1 14.4 2q.6-1.5 1.7-1.1t.6 1.8q7.6 3.4 5.5 13.1Zm9.4 4.4 2.3.7-1.6 4.7h9a1.25 1.25 0 0 1 0 2.5H3.4a1.25 1.25 0 0 1 0-2.5H9Z"/>'],
+ 'game':['游戏','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7 5.2q5 1.2 10 0c3-.4 4.3 2.6 5.2 7.2 1.4 7.7-1.6 9-6.8 3.3H8.6c-5.2 5.7-8.2 4.4-6.8-3.3C2.7 7.8 4 4.8 7 5.2ZM6.1 8v1.9H4.2v1.8h1.9v1.9h1.8v-1.9h1.9V9.9H7.9V8Zm12 1.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM15 11a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/>'],
+ 'ticket':['门票','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 4h16q2.5 0 2.5 2.5v3a2.5 2.5 0 0 0 0 5v3Q22.5 20 20 20H4q-2.5 0-2.5-2.5v-3a2.5 2.5 0 0 0 0-5v-3Q1.5 4 4 4Zm10 2v3h2V6Zm0 4.5v3h2v-3Zm0 4.5v3h2v-3Z"/>'],
+ 'paw':['宠物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 10c-2.8 0-8.4 5.8-8.4 8.8 0 2.7 2.6 3.6 5.1 2.7q3.3-1 6.6 0c2.5.9 5.1 0 5.1-2.7C20.4 15.8 14.8 10 12 10ZM6.4 5.6a2.35 3.45-12 1 0 4.6-1 2.35 3.45-12 1 0-4.6 1Zm6.6-1a2.35 3.45 12 1 0 4.6 1 2.35 3.45 12 1 0-4.6-1ZM1.5 11.1a2.1 3-24 1 0 3.9-1.7 2.1 3-24 1 0-3.9 1.7Zm17.1-1.7a2.1 3 24 1 0 3.9 1.7 2.1 3 24 1 0-3.9-1.7Z"/>'],
+ 'book':['书籍','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 5q4-2.7 9-.1v14q-4-2.6-9-.5Zm11-.1q5-2.6 9 .1v13.4q-5-2.1-9 .5ZM4.1 8.3q2.3-.8 4.7 0V6.6q-2.4-.8-4.7 0Zm0 3.4q2.3-.8 4.7 0V10q-2.4-.8-4.7 0Zm11.1-3.4q2.3-.8 4.7 0V6.6q-2.4-.8-4.7 0ZM1.7 20Q6 18 11 20.5q1 .6 2 0 5-2.5 9.3-.5l-.6 1.7q-4-1.5-8.3.8-1.4.8-2.8 0-4.3-2.3-8.3-.8Z"/>'],
+ 'school':['教育','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1.7 8.4q-1-.6 0-1.2l9.4-4.3q.9-.4 1.8 0l9.4 4.3q1 .6 0 1.2l-9.4 4.3q-.9.4-1.8 0ZM5 12l7 3.1 7-3.1v4.7c-3.3 3.3-10.7 3.3-14 0Zm16-1 1.5-.7v7.6H21Z"/>'],
+ 'pen':['办公','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.6 14.2 14.5 3.3l5.7 5.8L9.3 20l-6.9 1.8q-.8.2-.6-.6ZM16 2l.4-.4q1.6-1.5 3.1 0l2.7 2.7q1.4 1.5 0 3l-.5.5ZM5.5 15.7l-1 3.4 3.4-.9Z"/>'],
+ 'briefcase':['工作','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7.5 6V5q0-2.5 2.5-2.5h4q2.5 0 2.5 2.5v1H19q3 0 3 3v2.6h-8.8v-1.1h-2.4v1.1H2V9q0-3 3-3Zm2 0h5V5a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5ZM2 13.4h8.8v1.5h2.4v-1.5H22V18q0 3-3 3H5q-3 0-3-3Z"/>'],
+ 'phone':['数码','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 5q0-3.5 3.5-3.5h7Q19 1.5 19 5v14q0 3.5-3.5 3.5h-7Q5 22.5 5 19Zm2 0v14q0 1.5 1.5 1.5h7Q17 20.5 17 19V5q0-1.5-1.5-1.5h-1Q14.5 5 13 5h-2Q9.5 5 9.5 3.5h-1Q7 3.5 7 5Zm3 12.5h4a.8.8 0 1 1 0 1.6h-4a.8.8 0 0 1 0-1.6Z"/>'],
+ 'app':['应用','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8.2 2.6a1.5 1.5 0 1 0 0 3h7.6a1.5 1.5 0 1 0 0-3ZM2 11.9A5.2 5.2 0 0 1 7.2 6.7h9.6a5.2 5.2 0 0 1 5.2 5.2v4.9a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8Zm4.2 2.5 3.4 3.5 1.45-1.4-2.05-2.1 2.05-2.1-1.45-1.4Zm11.6 0-3.4-3.5-1.45 1.4 2.05 2.1-2.05 2.1 1.45 1.4Z"/>'],
+ 'ledger':['账目','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7 2h11q3 0 3 3v14q0 3-3 3H7ZM3 4q0-2 2.2-2v20Q3 22 3 20ZM10 6v2h8V6Zm0 5v2h8v-2Zm0 5v2h4v-2Z"/>'],
+ 'movie':['影音','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 7q0-3 3-3h8q3 0 3 3v10q0 3-3 3H5q-3 0-3-3Zm15.8 2.3L21.4 6Q23 5 23 7v10q0 2-1.6 1l-3.6-3.3Z"/>'],
+ 'tv':['电视','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4.5 3h15Q23 3 23 6.5V15q0 3.5-3.5 3.5h-15Q1 18.5 1 15V6.5Q1 3 4.5 3ZM9.7 7v7.5l6.4-3.7ZM7 20h10a1.1 1.1 0 0 1 0 2.2H7A1.1 1.1 0 0 1 7 20Z"/>'],
+ 'music':['音乐','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8 5q0-1.6 1.6-1.8l8.7-1.5q1.7-.3 1.7 1.5v12.1q0 4.4-4.4 4.4c-4 0-4.1-5.3.1-5.9l2.2-.4V7L10 8.4v9.2Q10 22 5.6 22c-4 0-4.1-5.3.1-5.9l2.3-.4Z"/>'],
  'computer':['电脑','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 6q0-3 3-3h14q3 0 3 3v10q0 2-2 2h-6l.7 2h1.8a1 1 0 0 1 0 2h-9a1 1 0 0 1 0-2h1.8l.7-2H4q-2 0-2-2Zm2 0v9h16V6q0-1-1-1H5Q4 5 4 6Z"/>'],
- 'flower':['礼物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 5C8-2 1 5 6 9-2 9 .5 18 7 15c-4 7 6 10 5 2 2 8 11 4 5-2 8 3 9-7 1-6 5-5-3-11-6-4Zm-3 6.8a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/>']
-};
-const v42Defaults={
- expense:[['餐饮','utensils','#546272'],['交通','bus','#23A5EC'],['旅游','plane','#23A5EC'],['旅行','plane','#23A5EC'],['住房','house','#E8B32B'],['房屋','building','#E8B32B'],['生活日用','package','#3ABB78'],['购物','shopping','#E8A92F'],['护肤','sparkles','#16C967'],['礼物','gift','#F3B521'],['礼品卡','tag','#18A2E2'],['衣服','shirt','#16C967'],['衣物','shirt','#16C967'],['教育','book','#29C263'],['育儿','baby','#22BF6B'],['婚礼','heart','#F3495A'],['汽车','car','#C46ADB'],['数码','phone','#F3495A'],['酒水','bottle','#F3495A'],['POS机','credit','#546272'],['贷款','coins','#F3495A'],['账单','calendar','#A88F70'],['税款','bank','#A88F70'],['卫生保健','medical','#A88F70'],['医疗','medical','#A88F70'],['管理费','question','#C46ADB'],['其他','question','#FF6A12'],['其他支出','question','#FF6A12'],['办公用品','computer','#23A5EC']],
- income:[['工资','wallet','#546272'],['工资&奖金','wallet','#546272'],['奖金','wallet','#546272'],['报销','tag','#50A8EC'],['银行返现','percent','#F47527'],['红包','handcoin','#F47527'],['利息','coins','#48BD56'],['投资','chart','#EF4B54'],['理财收益','chart','#EF4B54'],['礼品卡','tag','#48BD56'],['保险理赔','shield','#48BD56'],['社保','bank','#50A8EC'],['租赁','homecoin','#F4B934'],['租金','homecoin','#F4B934'],['礼金','gift','#EF4B54'],['借款','question','#EF4B54'],['其他','question','#A98B68'],['其他收入','question','#A98B68'],['POS机','cash','#50A8EC']]
+ 'camera':['摄影','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8.3 3.4q.5-1 1.7-1h4q1.2 0 1.7 1l1 1.8H20q3 0 3 3v9.6q0 3.4-3.4 3.4H4.4Q1 21.2 1 17.8V8.2q0-3 3-3h3.3ZM6.3 12.7a5.7 5.7 0 1 0 11.4 0 5.7 5.7 0 1 0-11.4 0Zm2.2 0a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0Z"/>'],
+ 'shopping':['购物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7 7a5 5 0 0 1 10 0h1.5Q20 7 20.2 8.5l1 10Q21.5 22 18 22H6q-3.5 0-3.2-3.5l1-10Q4 7 5.5 7Zm2 0h6a3 3 0 0 0-6 0Zm0 3.5a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm8 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z"/>'],
+ 'shirt':['衣物','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8.2 3.1C9 6.6 15 6.6 15.8 3.1l5.7 2.6q1.4.6.9 2l-1.3 3.6q-.4 1.1-1.5.7l-1.7-.6v8q0 1.6-1.6 1.6H7.7q-1.6 0-1.6-1.6v-8l-1.7.6q-1.1.4-1.5-.7L1.6 7.7q-.5-1.4.9-2Z"/>'],
+ 'hanger':['服装','<path stroke-width="2.4" d="M9.4 6a2.6 2.6 0 1 1 3.5 2.4Q12 9 12 10v1L2.5 17Q.4 19.8 4 19.8h16q3.6 0 1.5-2.8L12 11"/>'],
+ 'watch':['配饰','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M8 1h8l.6 3.3Q20 5 20 8v8q0 3-3.4 3.7L16 23H8l-.6-3.3Q4 19 4 16V8q0-3 3.4-3.7ZM11 8v4q0 .7.6 1l3.2 1.8a1.1 1.1 0 1 0 1.1-1.9L13 11.4V8a1 1 0 0 0-2 0Z"/>'],
+ 'shoe':['鞋履','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 8.5Q2 5.8 4.2 7q3.3 2.2 5.4-1.4l.8-1q1-1.2 2 0L14 6l-2 2a1 1 0 1 0 1.4 1.4l2-2 1.4 1.4-2 2a1 1 0 1 0 1.4 1.4l2-2Q23 12 23 15v.8H2Zm0 9.2h21q0 2.8-2.8 2.8H4.8Q2 20.5 2 17.7Z"/>'],
+ 'diamond':['珠宝','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6.3 3h3L6.1 9H1Zm5.6-.2L8.6 9h6.8Zm2.8.2h3L23 9h-5.1ZM1.5 11h4.7l3.9 9.8Zm7 0h7L12 22Zm9.3 0h4.7l-8.6 9.8Z"/>'],
+ 'calendar':['日程','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3 7q0-3 3-3h1V3a1 1 0 0 1 2 0v1h6V3a1 1 0 0 1 2 0v1h1q3 0 3 3v11q0 3.5-3.5 3.5h-11Q3 21.5 3 18Zm2 2v9q0 1.5 1.5 1.5h11Q19 19.5 19 18V9Zm2 2h2v2H7Zm4 0h2v2h-2Zm4 0h2v2h-2Zm-8 4h2v2H7Zm4 0h2v2h-2Z"/>'],
+ 'tiles':['通用','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 2h3.3Q11 2 11 4.7v3.6Q11 11 8.3 11H4.7Q2 11 2 8.3V4.7Q2 2 5 2Zm11 0h3.3Q22 2 22 4.7v3.6Q22 11 19.3 11h-3.6Q13 11 13 8.3V4.7Q13 2 16 2Zm0 11h3.3q2.7 0 2.7 2.7v3.6q0 2.7-2.7 2.7h-3.6q-2.7 0-2.7-2.7v-3.6q0-2.7 3-2.7ZM5 13h3.3q2.7 0 2.7 2.7v3.6Q11 22 8.3 22H4.7Q2 22 2 19.3v-3.6Q2 13 5 13Z"/>'],
+ 'question':['其他','<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>']
 };
 let v42Tab='expense',v42Display='count',v42CatSearch='',v42IconDraft='';
-function v42Palette(name,type){const parts=String(name||'').split('/');const leaf=parts[parts.length-1].trim();const matches=(v42Defaults[type]||[]);let match=matches.find(([n])=>n===leaf)||matches.find(([n])=>leaf.includes(n)||n.includes(leaf)&&leaf.length>2);return match?{icon:match[1],color:match[2]}:{icon:type==='income'?'cash':'tag',color:type==='income'?'#4A9CE4':'#728599'}}
-function v42IconSVG(id){const k=v42IconSet[id]||v42IconSet.tag;return `<svg viewBox="0 0 24 24" role="img" aria-label="${E(k[0])}">${k[1]}</svg>`}
+// 账本只保存用户指定的图标与颜色。自动样式按当前分类路径计算，不改动名称、ID或原始设置。
+const v42Lookups=(()=>{
+ const common=new Map(),income=new Map(),expense=new Map();
+ const norm=s=>String(s||'').normalize('NFKC').trim().replace(/[\s\u200b-\u200d\ufeff]/g,'').toLowerCase();
+ const add=(rows,map=common)=>{for(const [icon,tint,words] of rows){
+  if(!Object.prototype.hasOwnProperty.call(v42IconSet,icon))throw Error('未知分类图标 '+icon);
+  for(const word of words.split('|'))map.set(norm(word),{icon,color:tint&&'#'+tint})
+ }};
+ // 色彩表示用途，符号区分同一组内的子分类。收入和支出可共用相同含义。
+ add([
+  ['utensils','E96522','餐饮|餐飲|餐饮&外出就餐|餐饮和外出就餐|餐饮美食|吃饭|饮食|餐费|美食|Food & Dining|Food & Drink'],
+  ['cloche','E96522','外出就餐|外出用餐|外食|外出就餐费|聚餐|朋友聚餐|餐馆|饭店|餐厅|Dining Out|Eating out|Restaurants'],
+  ['tray','E96522','食堂就餐|食堂|单位食堂|公司食堂|工作餐|饭堂|食堂用餐|餐卡|饭卡|Canteen|Cafeteria'],
+  ['basket','E96522','食品杂货|食品雜貨|杂货|食材|买菜|蔬菜|生鲜|超市|菜市场|食品|Groceries'],
+  ['delivery','E96522','外卖|外賣|点外卖|外送|外带|美团外卖|饿了么|Takeout|Takeaway|Food Delivery'],
+  ['bowl','E96522','正餐|午餐|晚餐|午饭|晚饭|宵夜|夜宵|中餐|小吃|快餐|火锅'],
+  ['fork','E96522','早餐|早饭|早茶|面包|烘焙|Breakfast'],
+  ['fruit','E96522','水果|水果零食|果蔬|Fruit'],['cake','E96522','甜点|蛋糕|甜品|零食|糕点|下午茶'],
+  ['coffee','A06746','咖啡|咖啡店|Coffee|Café'],['tea','BC7436','奶茶|茶饮|饮品|饮料|果汁|茶'],
+  ['bottle','D84562','酒水|酒水饮料|酒|烟酒|红酒|酒吧|饮酒'],
+  ['bus','087FDA','交通|公共交通|交通出行|公交|公交车|巴士|公交费|通勤|Transportation|Public Transit'],
+  ['train','087FDA','地铁|地鐵|轨道交通|城轨|轻轨|Metro|Subway'],['rail','087FDA','火车|高铁|铁路|火车票|高铁票|动车|铁路出行|Train'],
+  ['taxi','087FDA','打车|的士|出租车|网约车|网约车费|滴滴|打车费|Taxi|Uber'],
+  ['bike','087FDA','自行车|单车|共享单车|骑行|共享电单车|Bike'],
+  ['car','695BCE','汽车|汽車|私家车|车辆|用车|养车|Car|Auto'],['key','695BCE','汽车/租金|汽车/租赁|租车|租车费|租车费用|Car Rental'],
+  ['fuel','695BCE','燃油|汽油|油费|加油|加油费|燃油费|汽车/油气|Fuel|Gasoline'],
+  ['park','695BCE','停车|泊车|停车费|车位费|停车场|Parking'],['road','695BCE','过桥费|高速|高速费|路桥费|过路费|ETC|通行费|Tolls'],
+  ['wheel','695BCE','汽车/配件|车辆/配件|汽车用品|汽车配件|轮胎'],['tools','695BCE','保养|维修|修理|保养维修|汽车保养|维修保养|汽修'],
+  ['plane','078BB2','旅游|旅行|出行|差旅|机票|飞机|飞机票|航空|航班|Travel|Flight|Flights'],['suitcase','078BB2','行李|旅行用品|箱包|旅游用品|出差'],['bed','078BB2','住宿|酒店|旅馆|民宿|酒店住宿|住宿费|Hotel'],
+  ['house','BE7828','房屋|住房|居家|家居|房产|住宅|Home|Housing'],['homecoin','BE7828','租赁|房租|租金|房屋租金|租房|Rent'],
+  ['sofa','BE7828','家具|家私|沙发|家俱|Furniture'],['lamp','BE7828','装饰品|家饰|灯具|装饰|家装'],['hammer','BE7828','房屋/保养|居家/保养|住房/保养|装修|房屋维修|房屋保养|维护'],
+  ['package','119C71','生活日用|日用|日用品|生活用品|家庭用品|家居用品|生活|日用百货|Household'],['washing','119C71','家用电器|电器|家电|洗衣|洗衣机|Appliances'],
+  ['calendar','4F72CA','账单|帳單|账单和缴费|生活缴费|账单与缴费|缴费|Bills'],['drop','4F72CA','水|水费|自来水|水电费|Water'],['bolt','4F72CA','电|用电|电费|电力|充电|充电费|Electricity'],['flame','4F72CA','燃气|燃气费|煤气|煤气费|天然气|天然气费|Gas'],
+  ['call','088CA4','移动电话|手机话费|话费|电话费|手机费|通讯|通信|通信费|通讯费|电话|Phone'],['wifi','088CA4','网络|上网费|宽带|网费|互联网|宽带费|Internet|WiFi'],
+  ['building','67758F','物业|管理费|物业费|物业管理费|物业管理'],['tax','67758F','税款|税费|税金|个税|个人所得税|Taxes'],
+  ['heart','E4405F','卫生保健|健康|保健|健康医疗|Health|Healthcare'],['medical','E4405F','医疗|医疗费|诊疗|医院|看病|治疗|Medical'],['health','E4405F','医疗保险|医保|医保缴费|健康保险|Health Insurance'],
+  ['eye','E4405F','眼部护理|眼镜|眼科|视力'],['tooth','E4405F','牙医|牙科|口腔|洗牙|Dentist'],['pill','E4405F','药店|药品|买药|药费|药房|医药|Pharmacy'],
+  ['baby','D84A78','育儿|宝宝|婴儿|孩子|亲子|母婴|奶粉|Childcare'],['support','D84A78','子女抚养费|抚养费|赡养费'],
+  ['ring','D84A78','婚礼|结婚|婚庆|Wedding'],['paw','AF6642','宠物|养宠|Pets'],
+  ['shirt','7862CF','衣服|衣物|衣着|穿着|衣饰|Clothing'],['hanger','7862CF','服装|时装|衣裤|服饰|Apparel'],['watch','7862CF','衣服/配件|服装/配件|配饰|配件|手表|饰品|Accessories'],['diamond','7862CF','珠宝|首饰|珠宝首饰|黄金|Jewelry'],['shoe','7862CF','鞋|鞋子|鞋履|鞋袜|运动鞋|Shoes'],
+  ['shopping','D55E3E','购物|网购|消费|商场|Shopping'],['sparkles','B64CB9','护肤品|护肤|美容|美妆|化妆品|美容美发'],['pump','B64CB9','个人护理|洗护|护理|理发|Personal Care'],
+  ['lounge','05957E','休闲|休闲娱乐|Leisure'],['sport','05957E','健身|运动健身|健身房|Fitness'],['ball','05957E','体育|运动|球类|体育运动|Sports'],['game','05957E','娱乐|游戏|游玩|Games|Entertainment'],['ticket','05957E','门票|演出|展览|演唱会|Tickets'],
+  ['phone','5265CE','数码|数码产品|手机|电子产品|电子设备|Electronics'],['computer','5265CE','电脑|电脑配件|笔记本电脑|Computer'],['ledger','5265CE','账目|账本|记账|账户'],
+  ['app','5265CE','应用|应用程序|软件|订阅|应用内购买|App|Apps'],['movie','5265CE','电影|影片|电影院|影视|电影票|Movies'],['tv','5265CE','电视节目|电视|电视剧|视频|TV'],['music','5265CE','音乐|音频|Music'],['camera','5265CE','摄影|相机|拍照|照相'],
+  ['book','159A56','教育|读书|图书|书籍|书|学习|Education'],['school','159A56','学费|学校|课程|培训|培训费|Tuition'],['pen','159A56','办公用品|文具|办公|文具用品|Office Supplies'],['briefcase','53647D','工作|商务|业务|Work'],
+  ['gift','E74B5A','礼物|礼品|送礼|Gifts'],['flower','E74B5A','鲜花|花卉'],['giftcard','CA851B','礼品卡|购物卡|礼券|代金券|礼物卡|Gift Cards'],['handcoin','E74B5A','礼金|人情|红包|人情往来'],
+  ['cashback','DD6025','银行返现|刷卡金|返现|信用卡返现|银行卡返现|银行返还|返利|Cashback'],['percent','DD6025','优惠|折扣|优惠券|积分兑换|折让'],
+  ['chart','138A62','投资|理财|理财收益|利息与理财收益|利息及理财收益|投资收益|证券|基金|股票|分红|Investment|Investments'],
+  ['coins','138A62','利息|存款利息|银行利息|利息收入|收益|Interest'],['wallet','138A62','工资|工资&奖金|薪金|薪酬|工资收入|工资薪金|薪水|Salary|Paycheck'],
+  ['cash','138A62','现金|现金收入|Cash'],['credit','396DAF','信用卡|银行卡|卡片|还款|信用卡还款'],['loan','5066BF','贷款|借款|按揭|按揭贷款|房贷|车贷|借贷|Loan'],
+  ['shield','0788A5','保险|保险费|保险理赔|理赔|车险|保险金|Insurance'],['bank','406AC2','银行|社保|公积金|社保、公积金|社保和公积金|社保公积金|社会保险|住房公积金'],
+  ['claim','218D8B','报销|费用报销|差旅报销|报销款|Reimbursement'],['award','CD8023','奖励|奖金|年终奖|补贴|津贴|奖励金|Bonus'],
+  ['question','73788A','其他|其它|其他收入|其他支出|其它支出|其它收入|Miscellaneous|Other'],['tiles','73788A','未分类|未分類|无分类|Uncategorized']
+ ]);
+ add([['terminal','246CBA','POS机|POS|POS消费|刷卡消费']],expense);
+ add([['cardin','118C70','POS机|POS|POS结算|刷卡消费返还'],['handcoin','DE395C','礼金'],['cash','477AC6','借款']],income);
+ const keys=[...common.keys()].filter(k=>k.length>=2&&!k.includes('/')&&!/^[a-z]|其他|其它|消费|工作|衣服|应用|借款|利息|工资|还款|收入/.test(k)).sort((a,b)=>b.length-a.length);
+ return (text,parent,type)=>{
+   const key=norm(text),scope=type==='income'?income:expense;
+   if(!key)return null;
+   const exact=common.get(norm(parent)+'/'+key)||scope.get(key)||common.get(key);
+   if(exact)return exact;
+   if(/^pos(?:机|消费|结算|刷卡|支付)/.test(key))return scope.get('pos');
+   const guessed=keys.find(k=>key.endsWith(k)||key.startsWith(k));
+   return guessed?common.get(guessed):null
+ }
+})();
+function v42Style(node){
+ const fallback=node?.type==='income'?{icon:'cash',color:'#138A62'}:{icon:'tiles',color:'#69798D'};
+ if(!node)return fallback;
+ let cur=node, manualColor='',icon='',autoColor='',seen=new Set();
+ while(cur&&!seen.has(cur)){
+  seen.add(cur);
+  const parent=cur.parentId?v42CatById(cur.parentId):cur.previewParent;
+  const look=v42Lookups(cur.name,parent?.name,cur.type);
+  // 自选图标优先。陌生子项沿用最近上级的有效图标，包括上级自动匹配的图标。
+  if(!icon)icon=cur.icon||look?.icon||'';
+  if(!manualColor&&cur.color)manualColor=cur.color;
+  if(look?.color&&(!autoColor||look.icon!=='question'))autoColor=look.color;
+  cur=parent
+ }
+ return {icon:icon||fallback.icon,color:manualColor||autoColor||fallback.color}
+}
+function v42StyleForPath(path,type){
+ let parentId='',node=null;
+ const names=String(path||'').split('/').map(t=>t.trim()).filter(Boolean);
+ if(!names.length)return null;
+ let draft;
+ for(const name of names){
+   node=parentId!==null&&(state.categoryNodes||[]).find(n=>n.parentId===parentId&&n.type===type&&n.name===name);
+   if(node){draft=node;parentId=node.id}
+   else{draft={name,type,previewParent:draft};parentId=null}
+ }
+ return draft
+}
+function v42IconOptions(type,n,style){
+ const first=n?.icon, automatic=v42Style({name:n?.name||'',type,parentId:n?.parentId}).icon;
+ const order=[...new Set(['',first||'',automatic,...Object.keys(v42IconSet)])];
+ return order.map(k=>{
+  const label=k?v42IconSet[k][0]:'自动';
+  return `<button type="button" class="v42IconChoice${v42IconDraft===k?' selected':''}" aria-pressed="${v42IconDraft===k}" data-v42="chooseIcon" data-value="${E(k)}"><span class="v42Badge sm" aria-hidden="true">${v42IconSVG(k||automatic)}</span><span>${E(label)}</span></button>`
+ }).join('')
+}
+function v42DraftLook(){
+ const f=$('v42CatForm');if(!f)return;
+ const name=$('v42CatName').value.trim(),parentId=$('v42CatParent').value,type=f.dataset.categoryType;
+ const picked=$('v42ColorHex').value.trim(),custom=!$('v42InheritColor').checked&&/^#[\da-f]{6}$/i.test(picked);
+ const style=v42Style({type,name,parentId,color:custom?picked:''}),k=v42IconDraft||style.icon;
+ const gallery=$('v42Symbols'),preview=$('v42SymbolPreview');
+ gallery.style.setProperty('--v42-bg',style.color);
+ gallery.querySelector('[data-value=""] .v42Badge').innerHTML=v42IconSVG(style.icon);
+ preview.innerHTML=`<span class="v42Badge sm" aria-hidden="true" style="--v42-bg:${style.color}">${v42IconSVG(k)}</span>`;
+ preview.setAttribute('aria-label',(v42IconDraft?'自选':'自动')+'图标，'+v42IconSet[k][0])
+}
+function v42FilterIcons(text){
+ const q=text.toLowerCase().trim(),match=q&&v42Lookups(q,'',$('v42CatForm').dataset.categoryType);
+ let count=0;
+ for(const b of $('v42Symbols').querySelectorAll('.v42IconChoice')){
+  const k=b.dataset.value;
+  b.hidden=!!q&&k!==match?.icon&&!b.textContent.includes(q)&&!k.toLowerCase().includes(q);
+  if(!b.hidden)count++
+ }
+ $('v42IconEmpty').hidden=count>0;
+ $('v42Symbols').scrollTop=0
+}
+function v42IconSVG(id){const k=Object.prototype.hasOwnProperty.call(v42IconSet,id)?v42IconSet[id]:v42IconSet.tiles;return `<svg viewBox="0 0 24 24" role="img" aria-label="${E(k[0])}">${k[1]}</svg>`}
 function v42CatById(id){return (state.categoryNodes||[]).find(x=>x.id===id)}
 function v42Path(nodeOrId){const node=typeof nodeOrId==='string'?v42CatById(nodeOrId):nodeOrId;if(!node)return '';let parts=[node.name],seen=new Set([node.id]),p=v42CatById(node.parentId);while(p&&!seen.has(p.id)&&parts.length<12){parts.unshift(p.name);seen.add(p.id);p=v42CatById(p.parentId)}return parts.join('/')}
 function v42Descends(node,id){let seen=new Set();while(node?.parentId){if(node.parentId===id)return true;if(seen.has(node.parentId))break;seen.add(node.parentId);node=v42CatById(node.parentId)}return false}
@@ -8792,7 +9017,7 @@ const v42ValidateV41=validate;
 validate=function(obj){const old=v42ValidateV41(obj);const raw=Array.isArray(obj.categoryNodes)?obj.categoryNodes:[];let ids=new Set();old.categoryNodes=[];for(const n of raw.slice(0,8000)){
  if(!n||typeof n.id!=='string'||ids.has(n.id)||!['expense','income'].includes(n.type)||typeof n.name!=='string')continue;
  const name=n.name.trim();if(!name||name.length>80||name.includes('/'))continue;
- old.categoryNodes.push({id:n.id,name,type:n.type,parentId:String(n.parentId||''),icon:v42IconSet[n.icon]?n.icon:'',color:/^#[0-9a-fA-F]{6}$/.test(n.color||'')?n.color.toUpperCase():'',sortOrder:Number.isFinite(Number(n.sortOrder))?Number(n.sortOrder):0,hidden:!!n.hidden});ids.add(n.id);
+ old.categoryNodes.push({id:n.id,name,type:n.type,parentId:String(n.parentId||''),icon:typeof n.icon==='string'&&Object.prototype.hasOwnProperty.call(v42IconSet,n.icon)?n.icon:'',color:/^#[0-9a-fA-F]{6}$/.test(n.color||'')?n.color.toUpperCase():'',sortOrder:Number.isFinite(Number(n.sortOrder))?Number(n.sortOrder):0,hidden:!!n.hidden});ids.add(n.id);
  }
  for(const n of old.categoryNodes){let p=old.categoryNodes.find(x=>x.id===n.parentId);if(!p||p.type!==n.type||p.id===n.id)n.parentId='';}
  for(const n of old.categoryNodes){let cursor=n,seen=new Set();while(cursor?.parentId){if(seen.has(cursor.id)){n.parentId='';break}seen.add(cursor.id);cursor=old.categoryNodes.find(x=>x.id===cursor.parentId);}}
@@ -8804,7 +9029,7 @@ validate=function(obj){const old=v42ValidateV41(obj);const raw=Array.isArray(obj
  finally{state=backup}
 };
 const v42OldSave=save;save=async function(protect=false){v42PrepareState();state.categoryDisplayMode=v42Display;return v42OldSave(protect)};
-function v42Style(node){if(!node)return {icon:'tag',color:'#7D90A5'};let p=node,seen=new Set();let icon='',color='';while(p&&!seen.has(p.id)){seen.add(p.id);if(!icon&&p.icon)icon=p.icon;if(!color&&p.color)color=p.color;p=v42CatById(p.parentId)}const auto=v42Palette(v42Path(node),node.type);return {icon:icon||auto.icon,color:color||auto.color}}
+
 function v42Badge(node,size=''){const x=v42Style(node);return `<span class="v42Badge ${size}" style="--v42-bg:${x.color}" aria-hidden="true">${v42IconSVG(x.icon)}</span>`}
 function v42Sorted(type,parentId=''){return (state.categoryNodes||[]).filter(x=>x.type===type&&x.parentId===parentId&&!x.hidden).sort((a,b)=>a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,'zh-CN'))}
 function v42Flat(type){let arr=[],seen=new Set();function walk(parent='',depth=0){if(depth>12)return;for(const n of v42Sorted(type,parent)){if(seen.has(n.id))continue;seen.add(n.id);arr.push({node:n,depth,path:v42Path(n)});walk(n.id,depth+1)}}walk();return arr}
@@ -8813,11 +9038,11 @@ function v42Totals(){const map=new Map();for(const n of state.categoryNodes||[])
  for(const x of state.transactions){const type=v42TypeForTx(x);if(!type)continue;const cur=account(x.from)?.currency||'CNY',sgn=x.type==='refund'?-1:1;let splits=(x.type==='expense'&&x.splits?.length)?x.splits:[{category:x.category,categoryId:x.categoryId,amount:x.amount}];for(const sp of splits){if(!sp.category)continue;const n=v42CatById(sp.categoryId)||v42FindCategory(sp.category,type);if(n&&n.type===type)feed(x,n.id,sgn*sp.amount,cur)}}return map}
 function v42StatValue(stats){if(v42Display==='count')return stats.ids.size.toLocaleString('zh-CN');const list=[...stats.amounts.entries()].sort((a,b)=>a[0].localeCompare(b[0]));return list.length?list.map(([c,a])=>fmt(a,c)).join(' · '):'—'}
 function v42CatRows(){const totals=v42Totals(),q=v42CatSearch.toLocaleLowerCase().trim(),list=v42Flat(v42Tab).filter(o=>!q||o.path.toLocaleLowerCase().includes(q));return list.slice(0,600).map(({node:n,depth,path})=>`<div class="v42CatRow" style="padding-left:${Math.min(depth,4)*12+9}px">${v42Badge(n)}<div class="v42CatLabel"><strong>${E(n.name)}</strong><small>${depth?E(path.slice(0,Math.max(0,path.length-n.name.length-1)))+' · ':''}${depth?'子分类':'大类'}</small></div><span class="v42Pill" title="${E(v42StatValue(totals.get(n.id)||{ids:new Set(),amounts:new Map()}))}">${E(v42StatValue(totals.get(n.id)||{ids:new Set(),amounts:new Map()}))}</span><button type="button" class="v42CatEdit" data-v42="edit" data-id="${E(n.id)}" aria-label="编辑${E(n.name)}">编辑</button></div>`).join('')||'<div class="empty">该类型暂无分类</div>'}
-function v42ManageCategories(){v42PrepareState();modal('分类管理',`<div class="notice blueTint">收入与支出分类分别管理。父分类金额包含子分类；同一笔交易在每层的笔数只计算一次。金额按原币种分别展示，退款从支出金额中扣减。</div><div class="v42ManagerToolbar"><div class="v42Segment"><button type="button" class="${v42Tab==='expense'?'active':''}" data-v42="tab" data-value="expense">支出</button><button type="button" class="${v42Tab==='income'?'active':''}" data-v42="tab" data-value="income">收入</button></div><div class="v42Segment"><button type="button" class="${v42Display==='count'?'active':''}" data-v42="display" data-value="count">笔数</button><button type="button" class="${v42Display==='amount'?'active':''}" data-v42="display" data-value="amount">金额</button></div></div><div class="v39Field"><input id="v42CatQuery" class="field" placeholder="搜索分类或上级分类" value="${E(v42CatSearch)}" autocomplete="off"><button class="btn soft" data-v42="new"> 新建分类</button></div><div class="v42Subtle" style="margin:4px 0 10px">分类图标可独立设置；子分类未设置时自动继承父分类。</div><div id="v42Rows" style="max-height:52dvh;overflow:auto">${v42CatRows()}</div>`,`<button class="btn" data-act="closeModal">完成</button>`)}
+function v42ManageCategories(){v42PrepareState();modal('分类管理',`<div class="notice blueTint">收入与支出分类分别管理。父分类金额包含子分类；同一笔交易在每层的笔数只计算一次。金额按原币种分别展示，退款从支出金额中扣减。</div><div class="v42ManagerToolbar"><div class="v42Segment"><button type="button" class="${v42Tab==='expense'?'active':''}" data-v42="tab" data-value="expense">支出</button><button type="button" class="${v42Tab==='income'?'active':''}" data-v42="tab" data-value="income">收入</button></div><div class="v42Segment"><button type="button" class="${v42Display==='count'?'active':''}" data-v42="display" data-value="count">笔数</button><button type="button" class="${v42Display==='amount'?'active':''}" data-v42="display" data-value="amount">金额</button></div></div><div class="v39Field"><input id="v42CatQuery" class="field" placeholder="搜索分类或上级分类" value="${E(v42CatSearch)}" autocomplete="off"><button class="btn soft" data-v42="new"> 新建分类</button></div><div class="v42Subtle" style="margin:4px 0 10px">图标按分类名称和上级分类匹配，可在编辑中自选。</div><div id="v42Rows" style="max-height:52dvh;overflow:auto">${v42CatRows()}</div>`,`<button class="btn" data-act="closeModal">完成</button>`)}
 function v42RefreshRows(){const el=$('v42Rows');if(el)el.innerHTML=v42CatRows()}
-function v42EditCategory(id=''){const n=v42CatById(id),type=n?.type||v42Tab;v42IconDraft=n?.icon||'';const inherited=n? v42CatById(n.parentId):null,style=v42Style(n||{name:'',type});
+function v42EditCategory(id=''){const n=v42CatById(id),type=n?.type||v42Tab;v42IconDraft=n?.icon||'';const style=v42Style(n||{name:'',type});
  let parents=v42Flat(type).filter(x=>!n||x.node.id!==n.id&&!v42Descends(x.node,n.id));
- modal(n?'编辑分类':'新建分类',`<form id="v42CatForm"><label class="inputLabel">分类类型</label><input class="field" value="${type==='income'?'收入':'支出'}" disabled><label class="inputLabel">分类名称</label><input class="field" id="v42CatName" maxlength="80" required value="${E(n?.name||'')}" placeholder="例如：咖啡"><label class="inputLabel">上级分类</label><select class="field" id="v42CatParent"><option value="">无（大类）</option>${parents.map(x=>`<option value="${E(x.node.id)}" ${n?.parentId===x.node.id?'selected':''}>${E('　'.repeat(Math.min(x.depth,4))+x.path)}</option>`).join('')}</select>${n?`<div style="display:flex;align-items:center;gap:9px;margin-top:11px"><span class="v42Subtle" style="flex:1">同级分类排序（会立即保存）</span><button type="button" class="btn tiny" data-v42="move" data-id="${E(n.id)}" data-dir="-1">↑ 上移</button><button type="button" class="btn tiny" data-v42="move" data-id="${E(n.id)}" data-dir="1">↓ 下移</button></div>`:''}<label class="inputLabel">分类图标</label><p class="v42Subtle">自动模式下，子分类继承上级图标，大类使用推荐图标。</p><div class="v42Catalog">${[['','自动/继承'],...Object.entries(v42IconSet).map(([i,a])=>[i,a[0]])].map(([k,label])=>`<button type="button" class="v42IconChoice ${v42IconDraft===k?'selected':''}" data-v42="chooseIcon" data-value="${E(k)}">${v42Badge({icon:k,color:n?.color||'#5595BB',type,name:n?.name||'',parentId:n?.parentId||''},'sm')}<span>${E(label)}</span></button>`).join('')}</div><label class="inputLabel" style="margin-top:15px">背景颜色</label><label class="inlineCheck"><input type="checkbox" id="v42InheritColor" ${!n?.color?'checked':''}> 自动 / 继承父分类颜色</label><div id="v42ColorPanel"><div class="v42ColorControls"><input type="color" id="v42ColorPicker" value="${E(n?.color||style.color)}" aria-label="颜色调色板"><div><label class="inputLabel">HEX</label><input class="field" id="v42ColorHex" maxlength="7" value="${E(n?.color||style.color)}" placeholder="#2878C8"></div></div><div class="v42RGB">${['R','G','B'].map((k,i)=>`<div><label class="inputLabel">${k}（0～255）</label><input class="field" id="v42RGB${k}" type="number" min="0" max="255" step="1" value="${parseInt((n?.color||style.color).slice(1+i*2,3+i*2),16)}"></div>`).join('')}</div></div><div class="v42Subtle" style="margin-top:10px">修改上级或名称时，历史交易按分类ID关联，报表和CSV显示的新路径会自动更新。</div></form>`,`<button class="btn" data-v42="back">返回</button>${n?`<button class="btn warn" data-v42="delete" data-id="${E(n.id)}">删除</button>`:''}<button class="btn soft" data-v42="save" data-id="${E(n?.id||'')}">保存分类</button>`);v42UpdateColorControl()}
+ modal(n?'编辑分类':'新建分类',`<form id="v42CatForm" data-category-type="${type}"><label class="inputLabel">分类类型</label><input class="field" value="${type==='income'?'收入':'支出'}" disabled><label class="inputLabel">分类名称</label><input class="field" id="v42CatName" maxlength="80" required value="${E(n?.name||'')}" placeholder="例如：咖啡"><label class="inputLabel">上级分类</label><select class="field" id="v42CatParent"><option value="">无（大类）</option>${parents.map(x=>`<option value="${E(x.node.id)}" ${n?.parentId===x.node.id?'selected':''}>${E('　'.repeat(Math.min(x.depth,4))+x.path)}</option>`).join('')}</select>${n?`<div style="display:flex;align-items:center;gap:9px;margin-top:11px"><span class="v42Subtle" style="flex:1">同级分类排序（会立即保存）</span><button type="button" class="btn tiny" data-v42="move" data-id="${E(n.id)}" data-dir="-1">↑ 上移</button><button type="button" class="btn tiny" data-v42="move" data-id="${E(n.id)}" data-dir="1">↓ 下移</button></div>`:''}<div class="vSymbolBar"><label class="inputLabel" for="v42SymbolQuery">分类图标</label><span id="v42SymbolPreview" role="img"></span><input type="search" id="v42SymbolQuery" class="field" placeholder="搜索图标" aria-label="搜索图标" autocomplete="off"></div><p class="v42Subtle">自动匹配名称，未匹配的子分类沿用上级图标。</p><div class="v42Catalog" id="v42Symbols">${v42IconOptions(type,n,style)}<div id="v42IconEmpty" hidden>没有匹配的图标</div></div><label class="inputLabel" style="margin-top:15px">背景颜色</label><label class="inlineCheck"><input type="checkbox" id="v42InheritColor" ${!n?.color?'checked':''}> 自动 / 继承父分类颜色</label><div id="v42ColorPanel"><div class="v42ColorControls"><input type="color" id="v42ColorPicker" value="${E(n?.color||style.color)}" aria-label="颜色调色板"><div><label class="inputLabel">HEX</label><input class="field" id="v42ColorHex" maxlength="7" value="${E(n?.color||style.color)}" placeholder="#2878C8"></div></div><div class="v42RGB">${['R','G','B'].map((k,i)=>`<div><label class="inputLabel">${k}（0～255）</label><input class="field" id="v42RGB${k}" type="number" min="0" max="255" step="1" value="${parseInt((n?.color||style.color).slice(1+i*2,3+i*2),16)}"></div>`).join('')}</div></div><div class="v42Subtle" style="margin-top:10px">修改上级或名称时，历史交易按分类ID关联，报表和CSV显示的新路径会自动更新。</div></form>`,`<button class="btn" data-v42="back">返回</button>${n?`<button class="btn warn" data-v42="delete" data-id="${E(n.id)}">删除</button>`:''}<button class="btn soft" data-v42="save" data-id="${E(n?.id||'')}">保存分类</button>`);v42UpdateColorControl();v42DraftLook()}
 function v42UpdateColorControl(){const panel=$('v42ColorPanel');if(panel)panel.style.opacity=$('v42InheritColor')?.checked?'0.48':'1'}
 function v42SetColor(hex,source){if(!/^#[0-9a-fA-F]{6}$/.test(hex))return;const color=hex.toUpperCase();if(source!=='hex'&&$('v42ColorHex'))$('v42ColorHex').value=color;if(source!=='picker'&&$('v42ColorPicker'))$('v42ColorPicker').value=color;if(source!=='rgb')for(let i=0;i<3;i++)$('v42RGB'+['R','G','B'][i]).value=parseInt(color.slice(1+2*i,3+2*i),16);}
 function v42SyncPaths(){for(const x of state.transactions){const type=v42TypeForTx(x);if(!type)continue;const n=v42CatById(x.categoryId);if(n&&n.type===type)x.category=v42Path(n);for(const sp of x.splits||[]){const sn=v42CatById(sp.categoryId);if(sn&&sn.type==='expense')sp.category=v42Path(sn)}}state.customCategories=[...new Set(state.categoryNodes.filter(n=>!n.hidden).map(n=>v42Path(n)))].slice(0,2000)}
@@ -8870,15 +9095,18 @@ function renderCategoryPicker(){
  // Keep child paths when a search result is shown without its parent.
  list.innerHTML=items.length?items.map((x,i)=>{
   const name=q&&x.depth?x.path:x.node.name;
+  const indent=10+(q?0:Math.min(x.depth,4)*15),next=items[i+1];
+  const rule=next&&!q&&next.depth<x.depth?10+Math.min(next.depth,4)*15:indent+41;
   const count=totals.get(x.node.id)?.ids.size||0;
   return '<button type="button" class="v42CatPickerRow" data-act="selectCategory" data-id="'+i+
-   '" aria-label="'+E(x.path+'，'+count+'笔')+'" style="padding-left:'+(10+(q?0:Math.min(x.depth,4)*12))+'px">'+
+   '" aria-label="'+E(x.path+'，'+count+'笔')+'" style="--cat-indent:'+indent+'px;--cat-rule:'+rule+'px">'+
    v42Badge(x.node,'sm')+'<span class="vCatName">'+E(name)+'</span><small>'+count+'笔</small><i class="vRight" aria-hidden="true"></i></button>'
  }).join(''):'<div class="empty">没有匹配的分类</div>';
  list.scrollTop=0;
  add.disabled=!path||!!v42FindCategory(path,type);
  add.parentElement.hidden=add.disabled;
- $('catCount').textContent=path.includes('/')?'子分类默认继承上级图标':'';
+ add.innerHTML=add.disabled?'添加为新分类':v42Badge(v42StyleForPath(path,type),'sm')+'<span>添加为新分类</span>';
+ $('catCount').textContent='';
  $('catCount').hidden=!$('catCount').textContent;
  $('vCatMatches').textContent=matches.length+'个';
  $('catHeading').setAttribute('aria-label',$('catHeading').textContent+'，匹配'+matches.length+'个分类');
@@ -8887,13 +9115,15 @@ function renderCategoryPicker(){
 const v42OldTxRow=txRow;txRow=function(x,accId=''){let html=v42OldTxRow(x,accId);const type=v42TypeForTx(x);if(!type)return html;const node=v42CatById(x.categoryId)||v42FindCategory(x.category,type);if(!node)return html;return html.replace(/<span class="txGlyph[^\"]*">[\s\S]*?<\/span>/,`<span class="txGlyph v42TxGlyph">${v42Badge(node,'sm')}</span>`)};
 const v42OldTxForm=txForm;txForm=function(id='',pref='',template=null){v42OldTxForm(id,pref,template);v42DecorateTxForm()};
 function v42DecorateTxForm(){const f=$('txForm'),cat=$('txCategory');if(!f||!cat)return;let badge=$('v42CategoryFormIcon');if(!badge){badge=document.createElement('div');badge.id='v42CategoryFormIcon';badge.className='v42CategoryFormIcon';cat.after(badge)}v42UpdateFormIcon()}
-function v42UpdateFormIcon(){rwUpdateRedemption();const e=$('v42CategoryFormIcon'),cat=$('txCategory');if(!e||!cat)return;const type=txType==='income'?'income':'expense';const node=v42FindCategory(cat.value.trim(),type);e.hidden=!node;e.innerHTML=node?v42Badge(node,'sm'):'';e.setAttribute('aria-hidden','true')}
+function v42UpdateFormIcon(){rwUpdateRedemption();const e=$('v42CategoryFormIcon'),cat=$('txCategory');if(!e||!cat)return;const type=txType==='income'?'income':'expense';const node=v42StyleForPath(cat.value.trim(),type);e.hidden=!node;e.innerHTML=node?v42Badge(node,'sm'):'';e.setAttribute('aria-hidden','true')}
 let v42Loaded=false;const v42OldRender=render;render=function(){if(!v42Loaded){v42PrepareState();v42Loaded=true}v42OldRender()};
 const v42OldManage=v39ManageCategories;v39ManageCategories=function(){v42ManageCategories()};
 // v3.x exports and MoneyWiz CSV still use the textual full path; IDs are retained in full JSON backups.
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-v42]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{const action=b.dataset.v42,id=b.dataset.id||'',v=b.dataset.value||'';if(action==='tab'){v42Tab=v;v42CatSearch='';v42ManageCategories()}else if(action==='display'){v42Display=v;state.categoryDisplayMode=v;await save();v42ManageCategories()}else if(action==='new')v42EditCategory();else if(action==='edit')v42EditCategory(id);else if(action==='back')v42ManageCategories();else if(action==='chooseIcon'){v42IconDraft=v;for(const el of document.querySelectorAll('.v42IconChoice'))el.classList.toggle('selected',el.dataset.value===v)}else if(action==='save')await v42SaveCategory(id);else if(action==='delete')await v42DeleteCategory(id);else if(action==='move')await v42MoveCategory(id,b.dataset.dir)}catch(err){jAlert('分类操作失败：'+err.message)}},true);
-document.addEventListener('input',e=>{const id=e.target.id;if(id==='v42CatQuery'){v42CatSearch=e.target.value;v42RefreshRows()}else if(id==='v42ColorHex')v42SetColor(e.target.value,'hex');else if(id==='v42ColorPicker')v42SetColor(e.target.value,'picker');else if(['v42RGBR','v42RGBG','v42RGBB'].includes(id)){let c=['R','G','B'].map(k=>Number($('v42RGB'+k)?.value));if(c.every(x=>Number.isInteger(x)&&x>=0&&x<=255))v42SetColor('#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''),'rgb')}else if(id==='txCategory')v42UpdateFormIcon()});
-document.addEventListener('change',e=>{if(e.target.id==='v42InheritColor')v42UpdateColorControl();if(e.target.id==='txCategory')v42UpdateFormIcon();if(e.target.matches?.('[data-txtype]'))setTimeout(v42UpdateFormIcon,0)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-v42]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{const action=b.dataset.v42,id=b.dataset.id||'',v=b.dataset.value||'';if(action==='tab'){v42Tab=v;v42CatSearch='';v42ManageCategories()}else if(action==='display'){v42Display=v;state.categoryDisplayMode=v;await save();v42ManageCategories()}else if(action==='new')v42EditCategory();else if(action==='edit')v42EditCategory(id);else if(action==='back')v42ManageCategories();else if(action==='chooseIcon'){v42IconDraft=v;for(const el of document.querySelectorAll('.v42IconChoice')){el.classList.toggle('selected',el.dataset.value===v);el.setAttribute('aria-pressed',String(el.dataset.value===v))}v42DraftLook()}else if(action==='save')await v42SaveCategory(id);else if(action==='delete')await v42DeleteCategory(id);else if(action==='move')await v42MoveCategory(id,b.dataset.dir)}catch(err){jAlert('分类操作失败：'+err.message)}},true);
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='v42CatQuery'){v42CatSearch=e.target.value;v42RefreshRows()}else if(id==='v42ColorHex')v42SetColor(e.target.value,'hex');else if(id==='v42ColorPicker')v42SetColor(e.target.value,'picker');else if(['v42RGBR','v42RGBG','v42RGBB'].includes(id)){let c=['R','G','B'].map(k=>Number($('v42RGB'+k)?.value));if(c.every(x=>Number.isInteger(x)&&x>=0&&x<=255))v42SetColor('#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''),'rgb')}else if(id==='txCategory')v42UpdateFormIcon();else if(id==='v42SymbolQuery')v42FilterIcons(e.target.value);
+ if(['v42CatName','v42ColorHex','v42ColorPicker','v42RGBR','v42RGBG','v42RGBB'].includes(id))v42DraftLook()});
+document.addEventListener('change',e=>{if(e.target.id==='v42InheritColor')v42UpdateColorControl();
+ if(['v42CatParent','v42InheritColor','v42CatName'].includes(e.target.id))v42DraftLook();if(e.target.id==='txCategory')v42UpdateFormIcon();if(e.target.matches?.('[data-txtype]'))setTimeout(v42UpdateFormIcon,0)});
 
 /* Event capture for new controls (existing data-act handling remains unchanged). */
 document.addEventListener('click',async e=>{
@@ -9074,7 +9304,7 @@ if(missing.length)return missingFxNotice(missing);
   return (cross>0?psHint("未关联的历史POS按所选期间抵消。12个月合计比逐月相加的收入和支出各少"+fmt(cross)+"，结余相同。"):"")+`<div class="v39InfoGrid"><div><small>12个月收入</small><b class="${vAmountClass(sum.inc)}">${fmt(sum.inc,cur)}</b></div><div><small>12个月净支出</small><b class="${vAmountClass(-sum.out)}">${fmt(sum.out,cur)}</b></div><div><small>12个月退款</small><b class="${vAmountClass(sum.refund)}">${fmt(sum.refund,cur)}</b></div><div><small>12个月收支差</small><b class="${vAmountClass(sum.inc-sum.out)}">${fmt(sum.inc-sum.out,cur,true)}</b></div></div><div class="v39mini" style="margin-top:10px">月份　　收入（红）／净支出（绿）</div>${arr.map(x=>`<div class="v39ChartRow" style="position:relative"><button type="button" data-act="jumpToDetail" data-id="month_${E(x.month)}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1" aria-label="查看${E(x.month)}流水"></button><span>${E(x.month.slice(5))}月</span><div class="v39Bars"><span class="i" style="width:${Math.max(0,x.inc)/peak*100}%"></span><span class="o" style="width:${Math.max(0,x.out)/peak*100}%"></span></div><span class="${vAmountClass(x.inc)}">${(x.inc/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span><span class="${vAmountClass(-x.out)}">${(x.out/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>`).join('')}`;
 }
 const v422OldSettings=renderSettings;
-renderSettings=function(){let html=v422OldSettings().replace(/简账 v4\.2\.1/g,'简账 v4.11.11');const section=`<div class="card settingsCard"><h3>导入批次与余额对账</h3><p>每次导入前预览账户匹配、重复记录、异常和余额差异；导入后可查看批次记录。仅可按时间从新到旧撤销：交易和本批次新增账户均未被修改、且新账户没有后续流水时才允许撤销。</p><div class="settingsActions"><button class="btn" data-act="v422BatchHistory">查看导入记录 / 对账</button></div></div>`;return html.replace('<div class="pageFoot">',section+'<div class="pageFoot">')};
+renderSettings=function(){let html=v422OldSettings().replace(/简账 v4\.2\.1/g,'简账 v4.11.12');const section=`<div class="card settingsCard"><h3>导入批次与余额对账</h3><p>每次导入前预览账户匹配、重复记录、异常和余额差异；导入后可查看批次记录。仅可按时间从新到旧撤销：交易和本批次新增账户均未被修改、且新账户没有后续流水时才允许撤销。</p><div class="settingsActions"><button class="btn" data-act="v422BatchHistory">查看导入记录 / 对账</button></div></div>`;return html.replace('<div class="pageFoot">',section+'<div class="pageFoot">')};
 function v422RawCat(cat){return String(cat||'').trim()}
 function v422Cat(cat,kind){const raw=v422RawCat(cat);if(raw.includes('►'))return raw.split('►').map(s=>s.trim()).filter(Boolean).join('/');if(raw.includes('/')&&kind==='literal')return raw.replaceAll('/','／');return raw;}
 function v422CategoryChoices(c){const cats=new Map(),rows=c.report?c.report.txRows:c.rows,get=(r,k)=>c.map[k]>=0?String(r[c.map[k]]??'').trim():'';
@@ -11892,7 +12122,7 @@ function vSettingsPage(){
   return vTop(title)+`<div class="stack vSubSettings">${parts||vOldSettings()}${sort}</div>`
  }
  return vTitle('设置')+vSettings.map(([group,rows])=>`<section class="vSetGroup"><h2>${group}</h2><div class="card">${rows.map(([key,name,symbol,color,action])=>`<button type="button" data-act="${action||'uiSet'}" data-id="${action?'':key}" class="vSetRow"><span class="vTile" style="background:${color}">${ic(symbol)}</span><span>${name}</span><i></i></button>`).join('')}</div></section>`).join('')+
- `<div class="vFooter">简账 v4.11.11 · ${storage==='idb'?'IndexedDB':storage==='localStorage'?'本地兼容存储':'存储不可用'}<br>账本仅保存在当前设备。请定期导出完整备份。</div>`
+ `<div class="vFooter">简账 v4.11.12 · ${storage==='idb'?'IndexedDB':storage==='localStorage'?'本地兼容存储':'存储不可用'}<br>账本仅保存在当前设备。请定期导出完整备份。</div>`
 }
 renderSettings=vSettingsPage;
 
